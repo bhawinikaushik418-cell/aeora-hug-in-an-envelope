@@ -1733,8 +1733,8 @@ main,
 }
 
 .envelope-letter.is-rising {
-  transform: translateY(-64%);
-  z-index: 6;
+  transform: translateY(-64%) translateZ(24px);
+  z-index: 8;
 }
 
 .letter-inner {
@@ -1914,7 +1914,7 @@ main,
 }
 
 .envelope-flap-wrap.is-open {
-  transform: rotateX(176deg);
+  transform: translateZ(-2px) rotateX(176deg);
   z-index: 1;
 }
 
