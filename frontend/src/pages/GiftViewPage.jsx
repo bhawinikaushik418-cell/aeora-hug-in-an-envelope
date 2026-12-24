@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Gift, Heart, RotateCcw, Share2 } from 'lucide-react';
+import { Gift, Heart, Pause, Play, RotateCcw, Share2 } from 'lucide-react';
 import { BRAND, getOccasionMeta } from '../config/brand.js';
 import { api } from '../lib/api.js';
 import { isGiftSaved, saveGiftLocally } from '../lib/savedGifts.js';
@@ -24,6 +24,7 @@ export default function GiftViewPage() {
   const [actionError, setActionError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [showShareDrawer, setShowShareDrawer] = useState(false);
+  const [ambiencePaused, setAmbiencePaused] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -94,7 +95,7 @@ export default function GiftViewPage() {
 
   return (
     <div className={`app-shell ${meta.themeClass}`}>
-      <AmbientEffects occasion={occasion} />
+      <AmbientEffects occasion={occasion} paused={ambiencePaused} />
       <TopFestiveGarland occasion={occasion} />
       <FestiveSideBackdrop occasion={occasion} />
       <Navbar occasion={occasion} />
@@ -103,14 +104,18 @@ export default function GiftViewPage() {
         {loading ? (
           <div className="state-panel">
             <div className="loading-orb" />
-            <p>Preparing your envelope…</p>
+            <p>Unsealing your envelope…</p>
           </div>
         ) : loadError || !gift ? (
           <div className="state-panel">
+            <div className="sealed-check-emblem">
+              <img src={BRAND.assets.butterflyGold} alt="Aeora" />
+            </div>
             <h2>Envelope not found</h2>
             <p>{loadError || 'This gift link may be mistyped or no longer exists.'}</p>
-            <Link to="/" className="btn-primary">
-              Send a Hug in an Envelope
+            <Link to="/" className="btn-primary-gold">
+              <Gift size={16} />
+              <span>Send a Hug in an Envelope</span>
             </Link>
           </div>
         ) : !envelopeOpened ? (
@@ -120,7 +125,6 @@ export default function GiftViewPage() {
               receiverName={gift.receiverName}
               senderName={gift.senderName}
               message={gift.message}
-              buttonLabel="Open your hug"
               onOpened={() => setEnvelopeOpened(true)}
             />
           </section>
@@ -129,17 +133,19 @@ export default function GiftViewPage() {
             <div className="letter-top-actions">
               <button
                 type="button"
-                className="text-link-btn light"
+                className="replay-pill-btn"
                 onClick={() => setEnvelopeOpened(false)}
               >
-                Replay envelope
+                <RotateCcw size={14} />
+                <span>Replay envelope</span>
               </button>
               <button
                 type="button"
-                className="text-link-btn light"
+                className="replay-pill-btn"
                 onClick={() => setShowShareDrawer((prev) => !prev)}
               >
-                {showShareDrawer ? 'Hide save and share' : 'Save or share'}
+                <Share2 size={14} />
+                <span>{showShareDrawer ? 'Hide Story & Download' : 'Save / Share Story'}</span>
               </button>
             </div>
 
@@ -180,11 +186,12 @@ export default function GiftViewPage() {
             )}
 
             <div className="pass-it-on-box">
+              <Heart size={18} strokeWidth={1.6} />
               <div>
                 <p className="pass-title">Want to send a little calm to someone else?</p>
-                <p className="pass-sub">Write a Christmas or New Year letter in under a minute.</p>
+                <p className="pass-sub">Create your own Christmas or New Year envelope in under a minute.</p>
               </div>
-              <Link to="/" className="btn-outline-light">
+              <Link to="/" className="btn-secondary-glass">
                 Send a hug
               </Link>
             </div>
@@ -193,9 +200,21 @@ export default function GiftViewPage() {
       </main>
 
       <footer className="site-footer">
-        <p className="footer-note">
+        <img src={BRAND.assets.logoFullLight} alt="Aeora" className="footer-logo" />
+        <p className="footer-tagline">
+          {BRAND.campaignName} · {BRAND.campaignTagline}
+        </p>
+        <p className="footer-privacy">
           Nobody is told whether you open, save, or use this gift.
         </p>
+        <button
+          type="button"
+          className="ambience-toggle-btn"
+          onClick={() => setAmbiencePaused((prev) => !prev)}
+        >
+          {ambiencePaused ? <Play size={12} /> : <Pause size={12} />}
+          <span>{ambiencePaused ? 'Play ambience' : 'Pause ambience'}</span>
+        </button>
       </footer>
     </div>
   );

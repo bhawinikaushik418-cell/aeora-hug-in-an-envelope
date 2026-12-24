@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, Eye, Plus, Sparkles } from 'lucide-react';
+import { ArrowLeft, Eye, Pause, Play, Plus } from 'lucide-react';
 import { BRAND, COPY, getOccasionMeta } from '../config/brand.js';
 import { api } from '../lib/api.js';
 import Navbar from '../components/Navbar.jsx';
@@ -18,6 +18,7 @@ export default function ShareGiftPage() {
   const [loading, setLoading] = useState(!initialGift);
   const [error, setError] = useState(null);
   const [showEnvelopePreview, setShowEnvelopePreview] = useState(false);
+  const [ambiencePaused, setAmbiencePaused] = useState(false);
 
   useEffect(() => {
     if (initialGift?.id === id) return;
@@ -44,8 +45,9 @@ export default function ShareGiftPage() {
 
   return (
     <div className={`app-shell ${meta.themeClass}`}>
-      <AmbientEffects occasion={occasion} />
+      <AmbientEffects occasion={occasion} paused={ambiencePaused} />
       <TopFestiveGarland occasion={occasion} />
+      <FestiveSideBackdrop occasion={occasion} />
       <Navbar occasion={occasion} />
 
       <main className="share-page">
@@ -58,28 +60,39 @@ export default function ShareGiftPage() {
           <div className="state-panel">
             <h2>We couldn’t find that gift</h2>
             <p>{error || 'This link may be incomplete or no longer available.'}</p>
-            <Link to="/" className="btn-primary">
-              Create a new hug
+            <Link to="/" className="btn-primary-gold">
+              <Plus size={16} />
+              <span>Create a new hug</span>
             </Link>
           </div>
         ) : (
           <>
             <section className="share-hero">
+              <div className="sealed-check-emblem">
+                <img src={BRAND.assets.butterflyGold} alt="Aeora" />
+              </div>
+              <span className="eyebrow-pill">
+                Sealed for {gift.receiverName} · {meta.badge}
+              </span>
               <h1 className="hero-title">{COPY.share.heading}</h1>
               <p className="hero-subtitle">{COPY.share.subheading}</p>
 
               <div className="share-hero-actions">
                 <button
                   type="button"
-                  className="btn-outline-light"
+                  className="btn-secondary-glass"
                   onClick={() => setShowEnvelopePreview((prev) => !prev)}
                 >
-                  {showEnvelopePreview
-                    ? 'Hide envelope preview'
-                    : 'Preview envelope'}
+                  <Eye size={15} />
+                  <span>
+                    {showEnvelopePreview
+                      ? 'Hide envelope preview'
+                      : 'Preview envelope animation'}
+                  </span>
                 </button>
-                <Link to="/" className="text-link-btn light">
-                  Send another hug
+                <Link to="/" className="btn-text-ivory">
+                  <ArrowLeft size={14} />
+                  <span>Send another hug</span>
                 </Link>
               </div>
             </section>
@@ -91,11 +104,8 @@ export default function ShareGiftPage() {
                   receiverName={gift.receiverName}
                   senderName={gift.senderName}
                   message={gift.message || ''}
-                  buttonLabel="Open envelope"
                   compact
-                  stayOpen
                   showReplayHint
-                  showIntro={false}
                 />
               </section>
             )}
@@ -106,7 +116,18 @@ export default function ShareGiftPage() {
       </main>
 
       <footer className="site-footer">
-        <p className="footer-note">Mind the Gift — a private digital letter from Aeora.</p>
+        <img src={BRAND.assets.logoFullLight} alt="Aeora" className="footer-logo" />
+        <p className="footer-tagline">
+          {BRAND.campaignName} · {BRAND.campaignTagline}
+        </p>
+        <button
+          type="button"
+          className="ambience-toggle-btn"
+          onClick={() => setAmbiencePaused((prev) => !prev)}
+        >
+          {ambiencePaused ? <Play size={12} /> : <Pause size={12} />}
+          <span>{ambiencePaused ? 'Play ambience' : 'Pause ambience'}</span>
+        </button>
       </footer>
     </div>
   );

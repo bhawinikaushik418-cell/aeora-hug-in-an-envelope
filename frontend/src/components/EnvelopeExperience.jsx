@@ -1,52 +1,39 @@
-import { useState, useRef, useEffect, useMemo } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { BRAND, getOccasionMeta } from '../config/brand.js';
-import { HollySprig, WaxTreeIcon } from './FestiveDecor.jsx';
+import { BRAND, COPY, getOccasionMeta } from '../config/brand.js';
+import { CornerFlourish } from './FestiveDecor.jsx';
 
 /**
- * Rich, realistic handmade envelope with:
- * - Textured cotton paper grain, visible 3D flap & soft realistic shadows
- * - Gold-foil double border & delicate red satin ribbon band (Christmas)
- * - Glossy 3D cranberry-red wax seal with embossed Christmas tree (Christmas)
- * - Warm golden tree-light glow behind the envelope
- * - Brief celebratory burst of gold sparkles as the card slides out
- * - Completely hidden "For" label once opened so nothing ghosts behind the card
+ * Multi-stage 3D luxury envelope opening ceremony.
+ * Stages: closed -> breaking -> flapOpen -> letterRising -> opened
  */
 export default function EnvelopeExperience({
   occasion = 'christmas',
-  receiverName = 'Someone special',
+  receiverName = 'Someone Special',
   senderName = null,
   message = '',
   onOpened,
-  onOpenStart,
-  onReplay,
-  buttonLabel = 'Open your hug',
-  stayOpen = false,
+  autoStart = false,
   compact = false,
   showReplayHint = false,
-  showIntro = true,
-  onAfterOpenAction = null,
-  afterOpenLabel = null,
 }) {
-  const [stage, setStage] = useState('closed'); // closed | breaking | flapOpen | letterRising | opened
+  const [stage, setStage] = useState(autoStart ? 'breaking' : 'closed');
   const timersRef = useRef([]);
   const meta = getOccasionMeta(occasion);
   const isChristmas = occasion === 'christmas';
 
-  // Gold sparkle burst emitted briefly as the card slides out
-  const goldSparkles = useMemo(
+  const burstParticles = useMemo(
     () =>
-      Array.from({ length: 30 }, (_, i) => {
-        const angle = (i / 30) * Math.PI * 2 + (i % 4) * 0.12;
-        const dist = 85 + (i % 5) * 32;
+      Array.from({ length: 24 }, (_, i) => {
+        const angle = (i / 24) * Math.PI * 2 + (i % 3) * 0.14;
+        const dist = 68 + (i % 5) * 24;
         return {
           id: i,
           tx: `${Math.cos(angle) * dist}px`,
-          ty: `${Math.sin(angle) * dist * 0.72 - 36}px`,
-          size: 3.5 + (i % 4) * 1.8,
-          delay: `${(i % 7) * 0.045}s`,
-          isStar: i % 3 === 0,
-          color: i % 3 === 0 ? '#FFF7DC' : i % 2 === 0 ? '#E8C676' : '#C9A96E',
+          ty: `${Math.sin(angle) * dist - 18}px`,
+          size: 3 + (i % 3) * 1.6,
+          delay: `${(i % 5) * 0.03}s`,
+          color: i % 3 === 0 ? '#FFF6DC' : i % 2 === 0 ? '#E8C676' : '#C9A04C',
         };
       }),
     []
@@ -57,12 +44,9 @@ export default function EnvelopeExperience({
     timersRef.current = [];
   };
 
-  useEffect(() => clearTimers, []);
-
   const openEnvelope = () => {
     if (stage !== 'closed') return;
     clearTimers();
-    onOpenStart?.();
 
     const prefersReduced =
       window.matchMedia &&
@@ -70,26 +54,25 @@ export default function EnvelopeExperience({
 
     if (prefersReduced) {
       setStage('opened');
-      if (!stayOpen) onOpened?.();
+      onOpened?.();
       return;
     }
 
     setStage('breaking');
 
     timersRef.current.push(
-      window.setTimeout(() => setStage('flapOpen'), 420),
-      window.setTimeout(() => setStage('letterRising'), 1020),
+      window.setTimeout(() => setStage('flapOpen'), 500),
+      window.setTimeout(() => setStage('letterRising'), 1120),
       window.setTimeout(() => {
         setStage('opened');
-        if (!stayOpen) onOpened?.();
-      }, 2180)
+        onOpened?.();
+      }, 2150)
     );
   };
 
   const replay = () => {
     clearTimers();
     setStage('closed');
-    onReplay?.();
   };
 
   const isSealBroken = stage !== 'closed';
@@ -97,30 +80,25 @@ export default function EnvelopeExperience({
   const isLetterRising = stage === 'letterRising' || stage === 'opened';
 
   return (
-    <div
-      className={`envelope-stage-wrapper ${compact ? 'is-compact' : ''} stage-${stage} ${
-        isChristmas ? 'is-christmas' : 'is-new-year'
-      }`}
-    >
-      {/* Warm golden glow behind the envelope */}
-      {isChristmas && <div className="envelope-warm-glow" aria-hidden="true" />}
+    <div className={`envelope-stage-wrapper ${compact ? 'is-compact' : ''} stage-${stage}`}>
+      <div className={`envelope-halo ${isFlapOpen ? 'glow-up' : ''}`} aria-hidden="true" />
 
-      {showIntro && (
-        <p className={`envelope-intro-note ${isSealBroken ? 'fade-out' : ''}`}>
+      <div className={`envelope-intro ${isSealBroken ? 'fade-out' : ''}`}>
+        <span className="eyebrow-pill">{meta.badge}</span>
+        <p className="envelope-intro-note">
           {senderName
-            ? `A private letter from ${senderName}`
-            : 'A private letter, sealed just for you'}
+            ? `A private letter sealed by ${senderName}`
+            : 'A private letter sealed just for you'}
         </p>
-      )}
+      </div>
 
-      {/* Interactive 3D handmade textured envelope */}
       <div
         className={`envelope-scene ${stage === 'closed' ? 'is-interactive' : ''}`}
         role={stage === 'closed' ? 'button' : undefined}
         tabIndex={stage === 'closed' ? 0 : -1}
         aria-label={
           stage === 'closed'
-            ? `Envelope for ${receiverName}. ${buttonLabel}.`
+            ? `Envelope for ${receiverName}. Tap to open.`
             : undefined
         }
         onClick={openEnvelope}
@@ -132,62 +110,25 @@ export default function EnvelopeExperience({
         }}
       >
         <div className="envelope-body">
-          {/* Textured paper grain overlay */}
-          <div className="envelope-paper-grain" aria-hidden="true" />
-
-          {/* Thin red & gold-foil double border (Christmas) */}
-          {isChristmas && <div className="envelope-border-outer" aria-hidden="true" />}
-          {isChristmas && <div className="envelope-border-inner" aria-hidden="true" />}
-
-          {/* Red satin ribbon band wrapping across closed Christmas envelope */}
-          {isChristmas && (
-            <div
-              className={`envelope-satin-ribbon ${isSealBroken ? 'is-untied' : ''}`}
-              aria-hidden="true"
-            />
-          )}
-
-          {/* Inner back wall */}
           <div className="envelope-back">
-            <div className="envelope-liner" aria-hidden="true" />
+            <div className="envelope-foil-liner" aria-hidden="true" />
           </div>
 
-          {/* Gold sparkle burst sprinkled briefly as the card slides out */}
-          {stage === 'letterRising' && (
-            <div className="gold-sparkle-burst" aria-hidden="true">
-              {goldSparkles.map((s) => (
-                <span
-                  key={s.id}
-                  className={`gold-sparkle ${s.isStar ? 'is-star' : ''}`}
-                  style={{
-                    '--tx': s.tx,
-                    '--ty': s.ty,
-                    width: `${s.size}px`,
-                    height: `${s.size}px`,
-                    backgroundColor: s.isStar ? 'transparent' : s.color,
-                    color: s.color,
-                    animationDelay: s.delay,
-                  }}
-                >
-                  {s.isStar ? '✦' : null}
-                </span>
-              ))}
-            </div>
-          )}
-
-          {/* Rising handmade greeting card inside */}
           <div className={`envelope-letter ${isLetterRising ? 'is-rising' : ''}`}>
             <div className="letter-inner">
-              {isChristmas && <div className="letter-gold-frame" aria-hidden="true" />}
+              <CornerFlourish occasion={occasion} position="top-left" className="mini" />
+              <CornerFlourish occasion={occasion} position="top-right" className="mini" />
+              <img
+                src={BRAND.assets.emblem}
+                alt="Aeora"
+                className="letter-emblem"
+              />
               <p className="letter-tag">{meta.cardHeaderTag}</p>
-              <h3 className={`letter-heading ${isChristmas ? 'is-red' : ''}`}>
-                {isChristmas ? 'Merry Christmas' : meta.greetingPrefix}
+              <h3 className="letter-heading">
+                {meta.greetingPrefix} {receiverName}
               </h3>
-              <p className="letter-recipient">{receiverName}</p>
               <p className="letter-preview-text">
-                {message && message.length > 130
-                  ? `${message.slice(0, 127).trim()}…`
-                  : message}
+                {message.length > 118 ? `${message.slice(0, 115).trim()}…` : message}
               </p>
               <p className="letter-signoff">
                 {senderName ? `With love, ${senderName}` : 'With love'}
@@ -195,80 +136,78 @@ export default function EnvelopeExperience({
             </div>
           </div>
 
-          {/* Folded cotton pocket triangles with soft paper shading */}
           <div className="envelope-pocket-left" aria-hidden="true" />
           <div className="envelope-pocket-right" aria-hidden="true" />
-          <div className="envelope-pocket-bottom" aria-hidden="true" />
+          <div className="envelope-pocket-bottom" aria-hidden="true">
+            <div className="envelope-pocket-foil-edge" />
+          </div>
 
-          {/* Front details: COMPLETELY hidden once flap opens so "For" never shows behind card */}
-          <div
-            className={`envelope-front-details ${isFlapOpen ? 'is-hidden' : ''}`}
-            aria-hidden="true"
-          >
-            {isChristmas && (
-              <div className="envelope-holly-stamp">
-                <HollySprig size={28} />
-              </div>
-            )}
+          <div className={`envelope-front-details ${isFlapOpen ? 'dimmed' : ''}`} aria-hidden="true">
+            <div className="envelope-inner-frame" />
+            <div className="envelope-postage">
+              <span>{isChristmas ? 'NOEL' : '2027'}</span>
+              <img src={BRAND.assets.butterflyGold} alt="" />
+            </div>
             <div className="envelope-address">
-              <span className="address-label">For</span>
+              <span className="address-label">{COPY.envelope.forPrefix}</span>
               <span className="address-name">{receiverName}</span>
             </div>
           </div>
 
-          {/* 3D hinged top flap with subtle bevel shadow */}
           <div className={`envelope-flap-wrap ${isFlapOpen ? 'is-open' : ''}`}>
             <div className="envelope-flap-front">
-              {isChristmas && <div className="flap-foil-edge" aria-hidden="true" />}
+              <div className="flap-gold-trim" />
             </div>
-            <div className="envelope-flap-back" aria-hidden="true" />
+            <div className="envelope-flap-back" aria-hidden="true">
+              <div className="flap-liner-pattern" />
+            </div>
           </div>
 
-          {/* Glossy 3D wax seal */}
           <div className={`wax-seal-wrap ${isSealBroken ? 'is-broken' : ''}`}>
-            <div className="wax-seal-piece piece-left" aria-hidden="true" />
-            <div className="wax-seal-piece piece-right" aria-hidden="true" />
+            <div className="wax-seal-pulse" aria-hidden="true" />
             <div className="wax-seal">
-              <div className="wax-seal-gloss" aria-hidden="true" />
               <div className="wax-seal-rim" />
-              {isChristmas ? (
-                <WaxTreeIcon size={34} />
-              ) : (
-                <img
-                  src={BRAND.assets.butterflyGold}
-                  alt=""
-                  className="wax-seal-logo"
-                />
-              )}
+              <img
+                src={BRAND.assets.butterflyGold}
+                alt="Aeora wax seal"
+                className="wax-seal-logo"
+              />
             </div>
+            {stage === 'breaking' && (
+              <div className="seal-burst" aria-hidden="true">
+                {burstParticles.map((pt) => (
+                  <span
+                    key={pt.id}
+                    className="burst-spark"
+                    style={{
+                      '--tx': pt.tx,
+                      '--ty': pt.ty,
+                      width: `${pt.size}px`,
+                      height: `${pt.size}px`,
+                      backgroundColor: pt.color,
+                      animationDelay: pt.delay,
+                    }}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Single primary button when closed */}
-      {stage === 'closed' && (
-        <div className="envelope-cta-hint">
-          <button type="button" className="btn-primary btn-lg" onClick={openEnvelope}>
-            {buttonLabel}
-          </button>
-        </div>
-      )}
+      <div className={`envelope-cta-hint ${isSealBroken ? 'fade-out' : ''}`}>
+        <button type="button" className="tap-open-btn" onClick={openEnvelope}>
+          <span className="tap-dot" />
+          <span>{COPY.envelope.tapInstruction}</span>
+          <span className="tap-dot" />
+        </button>
+      </div>
 
-      {/* Clean controls below opened envelope */}
-      {stage === 'opened' && (showReplayHint || (onAfterOpenAction && afterOpenLabel)) && (
-        <div className="envelope-after-actions">
-          {onAfterOpenAction && afterOpenLabel && (
-            <button type="button" className="btn-primary" onClick={onAfterOpenAction}>
-              {afterOpenLabel}
-            </button>
-          )}
-          {showReplayHint && (
-            <button type="button" className="text-link-btn" onClick={replay}>
-              <RotateCcw size={14} aria-hidden="true" />
-              <span>Replay envelope</span>
-            </button>
-          )}
-        </div>
+      {showReplayHint && stage === 'opened' && (
+        <button type="button" className="replay-btn" onClick={replay}>
+          <RotateCcw size={14} />
+          <span>Replay envelope</span>
+        </button>
       )}
     </div>
   );

@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2 } from 'lucide-react';
-import { getOccasionMeta } from '../config/brand.js';
+import { ArrowRight, Bookmark, Plus, Trash2 } from 'lucide-react';
+import { BRAND, getOccasionMeta } from '../config/brand.js';
 import { getSavedGifts, removeSavedGift } from '../lib/savedGifts.js';
 import Navbar from '../components/Navbar.jsx';
+import AmbientEffects from '../components/AmbientEffects.jsx';
+import { TopFestiveGarland } from '../components/FestiveDecor.jsx';
 
 export default function SavedGiftsPage() {
   const [items, setItems] = useState(() => getSavedGifts());
@@ -14,11 +16,16 @@ export default function SavedGiftsPage() {
 
   return (
     <div className="app-shell theme-christmas">
+      <AmbientEffects occasion="christmas" />
+      <TopFestiveGarland occasion="christmas" />
       <Navbar />
 
       <main className="saved-page">
         <section className="share-hero">
-          <h1 className="hero-title">Saved hugs</h1>
+          <div className="sealed-check-emblem">
+            <Bookmark size={20} strokeWidth={1.6} />
+          </div>
+          <h1 className="hero-title">Saved <em>Hugs</em></h1>
           <p className="hero-subtitle">
             Stored privately on this device only. Open them whenever you feel ready.
           </p>
@@ -27,8 +34,9 @@ export default function SavedGiftsPage() {
         {items.length === 0 ? (
           <div className="state-panel">
             <p>You haven’t saved any envelopes on this device yet.</p>
-            <Link to="/" className="btn-primary">
-              Send a Hug in an Envelope
+            <Link to="/" className="btn-primary-gold">
+              <Plus size={16} />
+              <span>Send a Hug in an Envelope</span>
             </Link>
           </div>
         ) : (
@@ -38,23 +46,26 @@ export default function SavedGiftsPage() {
               return (
                 <article key={item.id} className="saved-card">
                   <div className="saved-card-top">
-                    <span className="saved-meta">{meta.badge}</span>
+                    <span className="eyebrow-pill">{meta.badge}</span>
                     <button
                       type="button"
                       className="icon-ghost-btn"
                       onClick={() => handleRemove(item.id)}
                       aria-label={`Remove saved gift for ${item.receiverName}`}
                     >
-                      <Trash2 size={15} aria-hidden="true" />
+                      <Trash2 size={15} />
                     </button>
                   </div>
                   <h3>For {item.receiverName}</h3>
                   <p className="saved-from">
                     {item.senderName ? `From ${item.senderName}` : 'From someone who cares'}
                   </p>
-                  {item.giftCode && <code className="saved-code">{item.giftCode}</code>}
-                  <Link to={`/g/${item.id}`} className="btn-outline-dark full-width">
-                    Open envelope
+                  {item.giftCode && (
+                    <code className="saved-code">{item.giftCode}</code>
+                  )}
+                  <Link to={`/g/${item.id}`} className="btn-secondary-glass full-width">
+                    <span>Open envelope</span>
+                    <ArrowRight size={15} />
                   </Link>
                 </article>
               );
@@ -64,7 +75,10 @@ export default function SavedGiftsPage() {
       </main>
 
       <footer className="site-footer">
-        <p className="footer-note">Mind the Gift — a private digital letter from Aeora.</p>
+        <img src={BRAND.assets.logoFullLight} alt="Aeora" className="footer-logo" />
+        <p className="footer-tagline">
+          {BRAND.campaignName} · {BRAND.campaignTagline}
+        </p>
       </footer>
     </div>
   );
