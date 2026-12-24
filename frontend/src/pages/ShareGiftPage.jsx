@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { ArrowLeft, Eye, Plus, Sparkles } from 'lucide-react';
+import { ArrowLeft, Eye, Pause, Play, Plus } from 'lucide-react';
 import { BRAND, COPY, getOccasionMeta } from '../config/brand.js';
 import { api } from '../lib/api.js';
 import Navbar from '../components/Navbar.jsx';
@@ -18,6 +18,7 @@ export default function ShareGiftPage() {
   const [loading, setLoading] = useState(!initialGift);
   const [error, setError] = useState(null);
   const [showEnvelopePreview, setShowEnvelopePreview] = useState(false);
+  const [ambiencePaused, setAmbiencePaused] = useState(false);
 
   useEffect(() => {
     if (initialGift?.id === id) return;
@@ -44,7 +45,7 @@ export default function ShareGiftPage() {
 
   return (
     <div className={`app-shell ${meta.themeClass}`}>
-      <AmbientEffects occasion={occasion} />
+      <AmbientEffects occasion={occasion} paused={ambiencePaused} />
       <TopFestiveGarland occasion={occasion} />
       <FestiveSideBackdrop occasion={occasion} />
       <Navbar occasion={occasion} />
@@ -71,10 +72,7 @@ export default function ShareGiftPage() {
                 <img src={BRAND.assets.butterflyGold} alt="Aeora" />
               </div>
               <span className="eyebrow-pill">
-                <Sparkles size={13} />
-                <span>
-                  Sealed for {gift.receiverName} · {meta.badge}
-                </span>
+                Sealed for {gift.receiverName} · {meta.badge}
               </span>
               <h1 className="hero-title">{COPY.share.heading}</h1>
               <p className="hero-subtitle">{COPY.share.subheading}</p>
@@ -99,7 +97,6 @@ export default function ShareGiftPage() {
               </div>
             </section>
 
-            {/* Safe sender preview (does NOT trigger reveal or claim!) */}
             {showEnvelopePreview && (
               <section className="share-preview-drawer">
                 <EnvelopeExperience
@@ -123,6 +120,14 @@ export default function ShareGiftPage() {
         <p className="footer-tagline">
           {BRAND.campaignName} · {BRAND.campaignTagline}
         </p>
+        <button
+          type="button"
+          className="ambience-toggle-btn"
+          onClick={() => setAmbiencePaused((prev) => !prev)}
+        >
+          {ambiencePaused ? <Play size={12} /> : <Pause size={12} />}
+          <span>{ambiencePaused ? 'Play ambience' : 'Pause ambience'}</span>
+        </button>
       </footer>
     </div>
   );

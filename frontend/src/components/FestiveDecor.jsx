@@ -1,534 +1,405 @@
 /**
- * Luxury Festive SVG Artwork
- * - Christmas: Lush emerald pine boughs, crimson satin bows, glowing baubles,
- *              decorated Christmas trees, plush velvet Santa cap & holly crests.
- * - New Year:  Art Deco sunburst rays, hanging crescent moon & stars,
- *              radiant 2027 midnight celebration silhouettes & clinking champagne flutes.
+ * Festive SVG Artwork
+ * - Christmas: Animated Santa & galloping reindeer sleigh gliding across the crimson sky,
+ *              realistic articulated reindeer running across the bottom snowdrifts,
+ *              soft snowy ground drift layer, and lush frosted holly/berry card crest.
+ *              (Snow-frozen trees, crimson sky, & realistic snowman come from bg-christmas-wonderland.png!)
+ * - New Year:  UNCHANGED vibrant gold/magenta/cyan/violet hanging starburst chandeliers.
  */
 
-export function SantaCap({ className = '', size = 44 }) {
+function RunningReindeer({ className = '', scale = 1, glowNose = false, delay = '0s' }) {
   return (
     <svg
-      className={`santa-cap-svg ${className}`}
-      width={size}
-      height={size}
-      viewBox="0 0 64 56"
+      className={`running-reindeer-svg ${className}`}
+      style={{ animationDelay: delay }}
+      width={Math.round(88 * scale)}
+      height={Math.round(62 * scale)}
+      viewBox="0 0 88 62"
       fill="none"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="santaVelvet" x1="10" y1="8" x2="50" y2="42" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FF3D5A" />
-          <stop offset="48%" stopColor="#CC1432" />
-          <stop offset="100%" stopColor="#7A091E" />
+        <linearGradient id="deerCoat" x1="20" y1="10" x2="72" y2="42" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#B87642" />
+          <stop offset="55%" stopColor="#8C4F23" />
+          <stop offset="100%" stopColor="#5E3112" />
         </linearGradient>
-        <linearGradient id="santaFur" x1="0" y1="36" x2="0" y2="52" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="65%" stopColor="#F8EFE2" />
-          <stop offset="100%" stopColor="#E2D3BE" />
-        </linearGradient>
-        <radialGradient id="santaPom" cx="35%" cy="32%" r="65%">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="70%" stopColor="#F3E8D8" />
-          <stop offset="100%" stopColor="#D6C2A8" />
-        </radialGradient>
-        <filter id="capShadow" x="-15%" y="-15%" width="135%" height="140%">
-          <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#2B030C" floodOpacity="0.45" />
-        </filter>
       </defs>
-      <g filter="url(#capShadow)">
-        {/* Folded velvet cap body */}
-        <path
-          d="M10 38 C 12 18, 25 6, 40 10 C 48 12, 53 20, 54 32 C 50 28, 45 25, 42 22 C 42 30, 44 36, 44 39 Z"
-          fill="url(#santaVelvet)"
-          stroke="rgba(255, 224, 168, 0.28)"
-          strokeWidth="0.7"
-        />
-        {/* Soft highlight fold */}
-        <path
-          d="M17 31 C 20 18, 29 12, 39 14"
-          stroke="rgba(255, 196, 204, 0.55)"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        {/* Plush white fur brim */}
-        <path
-          d="M7 40 C 7 35, 13 33, 19 34 C 24 33, 30 33, 36 34 C 42 34, 48 36, 47 41 C 46 46, 39 48, 32 47 C 25 48, 17 48, 11 46 C 8 45, 7 43, 7 40 Z"
-          fill="url(#santaFur)"
-        />
-        {/* Fluffy pom-pom tip */}
-        <circle cx="55" cy="34" r="6.5" fill="url(#santaPom)" />
-        <circle cx="53.2" cy="32" r="2" fill="#FFFFFF" opacity="0.8" />
+      {/* Back legs (articulated stride A) */}
+      <g className="deer-leg-back" style={{ transformOrigin: '24px 36px', animationDelay: delay }}>
+        <path d="M24 35 L15 47 L9 57" stroke="#6E3B18" strokeWidth="3.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M30 35 L23 48 L19 58" stroke="#8C4F23" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
       </g>
+      {/* Front legs (articulated stride B) */}
+      <g className="deer-leg-front" style={{ transformOrigin: '54px 34px', animationDelay: delay }}>
+        <path d="M52 34 L63 44 L69 54" stroke="#6E3B18" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M58 32 L70 39 L78 46" stroke="#8C4F23" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      {/* Fluffy white tail */}
+      <ellipse cx="14" cy="30" rx="5" ry="3.2" fill="#FFF8EE" transform="rotate(-24 14 30)" />
+      {/* Realistic torso */}
+      <path d="M16 32 C 16 22, 34 21, 56 23 C 62 24, 65 28, 63 33 C 58 40, 32 41, 18 36 Z" fill="url(#deerCoat)" />
+      {/* Cream belly highlight */}
+      <path d="M24 35 C 34 39, 48 39, 56 34" stroke="rgba(255,244,224,0.45)" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Festive red collar with gold bell */}
+      <path d="M56 22 L62 29" stroke="#C8102E" strokeWidth="3.2" strokeLinecap="round" />
+      <circle cx="62.5" cy="30" r="2.6" fill="#F5D276" />
+      {/* Neck & head */}
+      <path d="M56 25 L64 11 L70 12 L64 28 Z" fill="url(#deerCoat)" />
+      <ellipse cx="70" cy="14" rx="7.5" ry="4.5" fill="#9A5B2C" transform="rotate(8 70 14)" />
+      {/* Ear */}
+      <ellipse cx="64" cy="9" rx="3.4" ry="1.8" fill="#8C4F23" transform="rotate(-38 64 9)" />
+      {/* Branching Antlers */}
+      <path d="M67 9 L64 1 M65 5 L60 4 M66 3 L69 0 M70 9 L72 1 M71 5 L76 3" stroke="#E5C89B" strokeWidth="1.5" strokeLinecap="round" />
+      {/* Eye */}
+      <circle cx="71.5" cy="12.5" r="1.2" fill="#1A0F08" />
+      {/* Nose (glowing Rudolph red on lead reindeer!) */}
+      <circle cx="77.2" cy="14.5" r={glowNose ? 2.8 : 1.7} fill={glowNose ? '#FF2E43' : '#2E1A0E'} />
+      {glowNose && <circle cx="77.2" cy="14.5" r="6.2" fill="rgba(255, 46, 67, 0.42)" />}
     </svg>
-  );
-}
-
-function DecoratedTreeSVG({ className = '', scale = 1, idSuffix = 'l' }) {
-  const starId = `treeStar-${idSuffix}`;
-  const emeraldId = `treeGreen-${idSuffix}`;
-  const glowId = `treeLight-${idSuffix}`;
-
-  return (
-    <svg
-      className={`festive-tree-svg ${className}`}
-      width={Math.round(180 * scale)}
-      height={Math.round(260 * scale)}
-      viewBox="0 0 180 260"
-      fill="none"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id={emeraldId} x1="90" y1="24" x2="90" y2="232" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#26A66E" />
-          <stop offset="50%" stopColor="#126D47" />
-          <stop offset="100%" stopColor="#093B26" />
-        </linearGradient>
-        <radialGradient id={starId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFFBE0" />
-          <stop offset="40%" stopColor="#FFD257" />
-          <stop offset="100%" stopColor="#FFD257" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFF4C2" stopOpacity="0.95" />
-          <stop offset="50%" stopColor="#FFC247" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="#FFC247" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      {/* Subtle warm tree aura */}
-      <ellipse cx="90" cy="145" rx="76" ry="96" fill={`url(#${glowId})`} opacity="0.22" />
-
-      {/* Trunk */}
-      <rect x="78" y="218" width="24" height="32" rx="4" fill="#5B2C1A" />
-      {/* Subtle snowy hill base */}
-      <ellipse cx="90" cy="250" rx="72" ry="12" fill="rgba(255, 250, 244, 0.22)" />
-
-      {/* Layered scalloped evergreen tiers */}
-      <path d="M90 120 C 66 156, 36 196, 16 220 Q 52 232 90 226 Q 128 232 164 220 C 144 196, 114 156, 90 120 Z" fill={`url(#${emeraldId})`} />
-      <path d="M90 80 C 70 112, 44 148, 28 174 Q 58 186 90 180 Q 122 186 152 174 C 136 148, 110 112, 90 80 Z" fill={`url(#${emeraldId})`} />
-      <path d="M90 42 C 74 72, 54 102, 40 126 Q 64 138 90 132 Q 116 138 140 126 C 126 102, 106 72, 90 42 Z" fill={`url(#${emeraldId})`} />
-
-      {/* Delicate snow-dusted bough tips */}
-      <path d="M40 126 Q 64 136 90 130 Q 116 136 140 126" stroke="rgba(255, 252, 245, 0.42)" strokeWidth="2.4" strokeLinecap="round" />
-      <path d="M28 174 Q 58 184 90 178 Q 122 184 152 174" stroke="rgba(255, 252, 245, 0.36)" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M16 220 Q 52 230 90 224 Q 128 230 164 220" stroke="rgba(255, 252, 245, 0.34)" strokeWidth="2.8" strokeLinecap="round" />
-
-      {/* Draped champagne-gold beaded garlands */}
-      <path d="M58 96 Q 90 116 122 96" stroke="#FFE082" strokeWidth="1.8" strokeDasharray="1 6" strokeLinecap="round" opacity="0.9" />
-      <path d="M42 148 Q 90 176 138 148" stroke="#FFE082" strokeWidth="2" strokeDasharray="1 7" strokeLinecap="round" opacity="0.9" />
-      <path d="M28 198 Q 90 232 152 198" stroke="#FFE082" strokeWidth="2.2" strokeDasharray="1 7" strokeLinecap="round" opacity="0.9" />
-
-      {/* Glossy jewel baubles */}
-      {[
-        [76, 94, 5.2, '#FF4766'],
-        [104, 108, 5, '#FFD257'],
-        [62, 146, 5.8, '#FFD257'],
-        [94, 142, 5.4, '#FF4766'],
-        [118, 160, 5.6, '#FFF2DC'],
-        [52, 198, 6.2, '#FF4766'],
-        [86, 192, 6, '#FFD257'],
-        [124, 206, 6.2, '#FF4766'],
-        [104, 212, 5.4, '#FFF2DC'],
-      ].map(([cx, cy, r, col], i) => (
-        <g key={i}>
-          <circle cx={cx} cy={cy} r={r} fill={col} />
-          <circle cx={cx - r * 0.32} cy={cy - r * 0.32} r={r * 0.32} fill="#FFFFFF" opacity="0.72" />
-        </g>
-      ))}
-
-      {/* Twinkling fairy bulbs */}
-      {[
-        [90, 74], [68, 114], [112, 118], [52, 164], [126, 168], [42, 212], [138, 214], [90, 170],
-      ].map(([lx, ly], i) => (
-        <g key={i} className="garland-bulb" style={{ animationDelay: `${i * 0.32}s` }}>
-          <circle cx={lx} cy={ly} r="9" fill={`url(#${glowId})`} />
-          <circle cx={lx} cy={ly} r="2.2" fill="#FFF9E0" />
-        </g>
-      ))}
-
-      {/* Radiant 24k Gold Tree-Topper Star */}
-      <circle cx="90" cy="30" r="24" fill={`url(#${starId})`} />
-      <path
-        d="M90 10 L94.8 23.5 L109 23.8 L97.6 32.2 L101.8 45.8 L90 37.5 L78.2 45.8 L82.4 32.2 L71 23.8 L85.2 23.5 Z"
-        fill="#FFE380"
-        stroke="#FFF8D6"
-        strokeWidth="0.9"
-      />
-    </svg>
-  );
-}
-
-/**
- * Full-viewport corner & bottom celebratory scene framing the main content:
- * - Christmas: Decorated emerald Christmas trees tucked neatly on left & right bottom corners.
- * - New Year:  Gilded clinking champagne flutes, subtle midnight city skyline glow, & 2027 sparkles.
- */
-export function FestiveSideBackdrop({ occasion = 'christmas' }) {
-  const isChristmas = occasion === 'christmas';
-
-  // Less decoration, more elegance: clean minimal Christmas uses NO side trees or bottom props
-  if (isChristmas) {
-    return null;
-  }
-
-  return (
-    <div className="festive-side-backdrop ny-celebration-backdrop" aria-hidden="true">
-      {/* Subtle midnight skyline silhouette & golden horizon shimmer */}
-      <svg viewBox="0 0 1440 160" preserveAspectRatio="xMidYMax slice" className="ny-skyline-svg">
-        <defs>
-          <linearGradient id="nyGlowBase" x1="0" y1="1" x2="0" y2="0">
-            <stop offset="0%" stopColor="#FFD257" stopOpacity="0.22" />
-            <stop offset="55%" stopColor="#8A52E8" stopOpacity="0.1" />
-            <stop offset="100%" stopColor="#12347A" stopOpacity="0" />
-          </linearGradient>
-          <linearGradient id="nyCity" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#0E275E" />
-            <stop offset="100%" stopColor="#05112E" />
-          </linearGradient>
-        </defs>
-        <rect x="0" y="0" width="1440" height="160" fill="url(#nyGlowBase)" />
-        {/* Delicate celebratory skyline silhouette */}
-        <path
-          d="M0 160 V112 H36 V92 H64 V118 H98 V74 H134 V104 H168 V84 H196 V126 H244 V96 H276 V132 H330 V106 H364 V140 H440 V120 H490 V142 H950 V122 H1000 V138 H1080 V104 H1116 V130 H1164 V88 H1198 V116 H1238 V66 H1266 V98 H1304 V78 H1338 V112 H1374 V90 H1412 V120 H1440 V160 Z"
-          fill="url(#nyCity)"
-          opacity="0.72"
-        />
-        {/* Tiny warm lit window dots */}
-        {[
-          [44, 102], [52, 102], [108, 86], [120, 86], [108, 98], [176, 94],
-          [252, 106], [262, 114], [1174, 98], [1184, 106], [1248, 78],
-          [1248, 92], [1312, 90], [1324, 90], [1386, 100], [1396, 108],
-        ].map(([wx, wy], i) => (
-          <rect
-            key={i}
-            x={wx}
-            y={wy}
-            width="4"
-            height="5"
-            rx="0.8"
-            fill="#FFE082"
-            opacity={0.55 + (i % 3) * 0.14}
-            className="garland-bulb"
-            style={{ animationDelay: `${i * 0.28}s` }}
-          />
-        ))}
-      </svg>
-
-      {/* Clinking Golden Champagne Flutes — bottom-left celebration icon */}
-      <div className="ny-corner-badge ny-corner-left">
-        <svg width="116" height="128" viewBox="0 0 116 128" fill="none">
-          <defs>
-            <linearGradient id="champagneGold" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#FFF5CC" />
-              <stop offset="50%" stopColor="#FFD059" />
-              <stop offset="100%" stopColor="#C98B1C" />
-            </linearGradient>
-          </defs>
-          {/* Radiant burst behind clink */}
-          <g stroke="#FFE48F" strokeWidth="1.5" strokeLinecap="round" opacity="0.85">
-            <path d="M58 14 V2 M42 22 L33 14 M74 22 L83 14 M36 34 H25 M80 34 H91" />
-          </g>
-          {/* Left flute */}
-          <g transform="rotate(-14 58 70)">
-            <path d="M40 28 H56 L53 68 C 52 76, 44 76, 43 68 Z" fill="rgba(255, 224, 130, 0.28)" stroke="url(#champagneGold)" strokeWidth="1.8" />
-            <path d="M42.2 46 H53.8 L52.5 67 C 52 74, 44 74, 43.5 67 Z" fill="#FFD25A" opacity="0.72" />
-            <line x1="48" y1="75" x2="48" y2="108" stroke="url(#champagneGold)" strokeWidth="2.2" />
-            <ellipse cx="48" cy="110" rx="14" ry="3.5" fill="none" stroke="url(#champagneGold)" strokeWidth="1.8" />
-          </g>
-          {/* Right flute */}
-          <g transform="rotate(14 58 70)">
-            <path d="M60 28 H76 L73 68 C 72 76, 64 76, 63 68 Z" fill="rgba(255, 224, 130, 0.28)" stroke="url(#champagneGold)" strokeWidth="1.8" />
-            <path d="M62.2 46 H73.8 L72.5 67 C 72 74, 64 74, 63.5 67 Z" fill="#FFE082" opacity="0.78" />
-            <line x1="68" y1="75" x2="68" y2="108" stroke="url(#champagneGold)" strokeWidth="2.2" />
-            <ellipse cx="68" cy="110" rx="14" ry="3.5" fill="none" stroke="url(#champagneGold)" strokeWidth="1.8" />
-          </g>
-          {/* Rising golden fizz bubbles */}
-          <circle cx="58" cy="28" r="2.2" fill="#FFF7D6" className="garland-bulb" />
-          <circle cx="52" cy="18" r="1.6" fill="#FFD257" className="garland-bulb" style={{ animationDelay: '0.5s' }} />
-          <circle cx="65" cy="16" r="1.8" fill="#FFF7D6" className="garland-bulb" style={{ animationDelay: '1.1s' }} />
-        </svg>
-      </div>
-
-      {/* Sparkling 2027 Medallion — bottom-right celebration icon */}
-      <div className="ny-corner-badge ny-corner-right">
-        <div className="ny-2027-badge">
-          <span className="ny-2027-top">✦ HAPPY ✦</span>
-          <span className="ny-2027-year">2027</span>
-          <span className="ny-2027-bot">NEW YEAR</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function PineBranchCluster({ side = 'left' }) {
-  return (
-    <g transform={side === 'right' ? 'translate(420, 0) scale(-1, 1)' : undefined}>
-      {/* Deep pine needle silhouettes for rich layered emerald volume */}
-      <path
-        d="M-10 -8 C 70 18, 175 12, 290 6 C 215 36, 130 58, 40 72 C 12 78, -8 86, -12 96 Z"
-        fill="#0F5A3B"
-        opacity="0.98"
-      />
-      <path
-        d="M-8 10 C 60 28, 140 36, 235 16 C 175 52, 96 76, 18 108 Z"
-        fill="#197A50"
-        opacity="0.95"
-      />
-      {/* Delicate hand-drawn emerald pine needles */}
-      <g stroke="#2EAE74" strokeWidth="1.75" strokeLinecap="round" opacity="0.92">
-        <path d="M18 18 L54 46 M30 14 L68 42 M46 12 L84 38 M64 12 L102 36 M84 12 L120 34 M104 12 L138 30 M126 12 L156 28 M148 12 L176 26" />
-        <path d="M18 22 L4 58 M34 26 L16 66 M52 28 L34 68 M72 28 L56 64 M94 26 L82 58 M118 24 L106 50" />
-        <path d="M28 54 L66 78 M46 46 L86 70 M68 38 L108 60 M92 30 L132 48" />
-        <path d="M170 14 L206 32 M194 12 L228 24 M218 10 L252 18 M242 8 L274 14" />
-      </g>
-      {/* Brushed champagne gold pine accents */}
-      <g stroke="#FFE084" strokeWidth="1.2" strokeLinecap="round" opacity="0.78">
-        <path d="M24 22 L52 50 M56 16 L88 44 M94 16 L124 38 M136 14 L164 30 M184 12 L212 24" />
-        <path d="M10 40 L34 74 M42 40 L68 68 M78 36 L104 58" />
-      </g>
-      {/* Crimson velvet holly berries */}
-      <g>
-        <circle cx="54" cy="36" r="4.6" fill="url(#berryRed)" />
-        <circle cx="64" cy="40" r="4.2" fill="url(#berryRed)" />
-        <circle cx="58" cy="46" r="3.8" fill="url(#berryRed)" />
-        <circle cx="52.5" cy="34.5" r="1.2" fill="#FFD2D8" opacity="0.75" />
-
-        <circle cx="144" cy="24" r="4" fill="url(#berryRed)" />
-        <circle cx="152" cy="29" r="3.6" fill="url(#berryRed)" />
-        <circle cx="146" cy="33" r="3.4" fill="url(#berryRed)" />
-
-        <circle cx="24" cy="68" r="3.8" fill="url(#berryRed)" />
-        <circle cx="32" cy="72" r="3.5" fill="url(#berryRed)" />
-      </g>
-      {/* Gold berry buds */}
-      <g fill="url(#goldBall)">
-        <circle cx="98" cy="34" r="3.2" />
-        <circle cx="105" cy="38" r="2.6" />
-        <circle cx="196" cy="20" r="2.9" />
-        <circle cx="76" cy="52" r="2.5" />
-      </g>
-      {/* Crimson satin ribbon bow */}
-      <g transform="translate(88, 22) rotate(-10)">
-        <path d="M0 0 C -18 -14, -36 -4, -30 10 C -24 22, -8 12, 0 4 Z" fill="url(#ribbonRed)" stroke="#FFE084" strokeWidth="0.7" />
-        <path d="M0 0 C 18 -14, 36 -4, 30 10 C 24 22, 8 12, 0 4 Z" fill="url(#ribbonRed)" stroke="#FFE084" strokeWidth="0.7" />
-        <path d="M-4 6 C -14 26, -18 46, -24 62 L-14 54 L-6 64 C -4 44, -2 24, 2 8 Z" fill="url(#ribbonRedDark)" />
-        <path d="M4 6 C 14 26, 20 44, 28 58 L16 52 L10 62 C 6 42, 4 24, 0 8 Z" fill="url(#ribbonRedDark)" />
-        <ellipse cx="0" cy="3" rx="6.5" ry="5.5" fill="#D61A38" stroke="#FFE084" strokeWidth="0.9" />
-      </g>
-      {/* Tiny warm glowing fairy lights nestled in the pine */}
-      {[
-        [34, 26], [72, 20], [124, 18], [176, 16], [226, 12], [40, 56],
-      ].map(([lx, ly], i) => (
-        <g key={i} className="garland-bulb" style={{ animationDelay: `${i * 0.4}s` }}>
-          <circle cx={lx} cy={ly} r="10" fill="url(#fairyGlow)" />
-          <circle cx={lx} cy={ly} r="2.2" fill="#FFF7DC" />
-        </g>
-      ))}
-    </g>
-  );
-}
-
-function HangingBauble({ x, stringLen, radius = 15, variant = 'gold', delay = 0 }) {
-  const fill =
-    variant === 'wine'
-      ? 'url(#wineBall)'
-      : variant === 'pearl'
-      ? 'url(#pearlBall)'
-      : 'url(#goldBall)';
-  const cy = stringLen + radius;
-
-  return (
-    <g
-      className="swaying-ornament"
-      style={{
-        transformOrigin: `${x}px 0px`,
-        animationDelay: `${delay}s`,
-      }}
-    >
-      <line x1={x} y1={0} x2={x} y2={stringLen} stroke="#FFE082" strokeWidth="0.9" opacity="0.78" />
-      <rect x={x - 4} y={stringLen - 3} width="8" height="5" rx="1.2" fill="#FFD257" />
-      <circle cx={x} cy={stringLen - 4.5} r="2.2" fill="none" stroke="#FFF0B8" strokeWidth="0.9" />
-      <circle cx={x} cy={cy} r={radius * 1.9} fill="url(#fairyGlow)" opacity="0.48" />
-      <circle cx={x} cy={cy} r={radius} fill={fill} stroke="rgba(255, 244, 205, 0.4)" strokeWidth="0.75" />
-      <path
-        d={`M${x - radius + 1.5} ${cy} Q${x} ${cy + radius * 0.28} ${x + radius - 1.5} ${cy}`}
-        fill="none"
-        stroke="rgba(255, 236, 185, 0.6)"
-        strokeWidth="0.9"
-      />
-      <ellipse
-        cx={x - radius * 0.32}
-        cy={cy - radius * 0.32}
-        rx={radius * 0.22}
-        ry={radius * 0.14}
-        transform={`rotate(-35 ${x - radius * 0.32} ${cy - radius * 0.32})`}
-        fill="rgba(255, 255, 255, 0.68)"
-      />
-      <path
-        d={`M${x} ${cy - 4} L${x + 1} ${cy - 1} L${x + 4} ${cy} L${x + 1} ${cy + 1} L${x} ${cy + 4} L${x - 1} ${cy + 1} L${x - 4} ${cy} L${x - 1} ${cy - 1} Z`}
-        fill="rgba(255, 246, 214, 0.78)"
-      />
-    </g>
-  );
-}
-
-function HangingStarOrnament({ x, stringLen, size = 14, color = '#FFE084', delay = 0 }) {
-  const cy = stringLen + size;
-  const s = size;
-  const starPath = `M${x} ${cy - s} L${x + s * 0.22} ${cy - s * 0.22} L${x + s} ${cy} L${x + s * 0.22} ${cy + s * 0.22} L${x} ${cy + s} L${x - s * 0.22} ${cy + s * 0.22} L${x - s} ${cy} L${x - s * 0.22} ${cy - s * 0.22} Z`;
-
-  return (
-    <g
-      className="swaying-ornament"
-      style={{
-        transformOrigin: `${x}px 0px`,
-        animationDelay: `${delay}s`,
-      }}
-    >
-      <line x1={x} y1={0} x2={x} y2={stringLen} stroke={color} strokeWidth="0.85" opacity="0.68" />
-      <circle cx={x} cy={cy} r={s * 1.6} fill="url(#starHalo)" opacity="0.6" />
-      <path d={starPath} fill={color} />
-      <path
-        d={`M${x - s * 0.45} ${cy - s * 0.45} L${x + s * 0.45} ${cy + s * 0.45} M${x + s * 0.45} ${cy - s * 0.45} L${x - s * 0.45} ${cy + s * 0.45}`}
-        stroke={color}
-        strokeWidth="0.9"
-        opacity="0.72"
-      />
-    </g>
   );
 }
 
 export function TopFestiveGarland({ occasion = 'christmas' }) {
   const isChristmas = occasion === 'christmas';
 
-  // Subtle luxury boutique Christmas: minimal delicate pine sprigs, tiny holly, stars & slender burgundy ribbons
   if (isChristmas) {
+    // Twinkling warm golden fairy lights subtly arcing across top corners +
+    // Magical flying Santa & 3 galloping reindeer sleigh gliding across the crimson sky!
+    const lights = [
+      { cx: 110, cy: 22, c: '#FFF2B2', g: '#FFD24C', d: '0s' },
+      { cx: 240, cy: 36, c: '#FFFFFF', g: '#FFF5CC', d: '0.7s' },
+      { cx: 375, cy: 22, c: '#FFE47A', g: '#FFD24C', d: '1.2s' },
+      { cx: 1065, cy: 22, c: '#FFE47A', g: '#FFD24C', d: '0.4s' },
+      { cx: 1200, cy: 36, c: '#FFFFFF', g: '#FFF5CC', d: '1.1s' },
+      { cx: 1330, cy: 22, c: '#FFF2B2', g: '#FFD24C', d: '0.2s' },
+    ];
+
     return (
-      <div className="top-garland xmas-minimal-garland" aria-hidden="true">
-        <svg viewBox="0 0 1440 160" preserveAspectRatio="xMidYMin slice" className="garland-svg-minimal">
-          {/* Top-left delicate botanical pine branch & tiny holly sprig */}
-          <g stroke="#1F3B2E" strokeWidth="1.15" strokeLinecap="round" fill="none" opacity="0.72">
-            <path d="M-4 28 C 46 26, 98 34, 152 18" />
-            <path d="M24 28 L42 12 M44 28 L66 14 M66 28 L88 18 M92 28 L114 14 M118 24 L138 12" />
-            <path d="M22 30 L34 48 M48 30 L62 50 M76 30 L92 46 M106 27 L122 40" />
-            {/* Small holly leaves */}
-            <path d="M40 30 C 30 42, 34 52, 46 48 C 48 40, 46 34, 40 30 Z" fill="#1F3B2E" fillOpacity="0.14" />
-            <path d="M58 29 C 68 41, 64 51, 52 47 C 50 39, 52 33, 58 29 Z" fill="#1F3B2E" fillOpacity="0.14" />
-          </g>
-          {/* Tiny burgundy berries & slender red ribbon accent */}
-          <g>
-            <circle cx="49" cy="31" r="2.6" fill="#5E1624" />
-            <circle cx="55" cy="35" r="2.2" fill="#5E1624" />
-            <circle cx="44" cy="36" r="2.1" fill="#5E1624" />
-            <path d="M84 26 C 78 16, 70 19, 73 26 C 76 30, 81 28, 84 26 Z" fill="#6E1A2B" opacity="0.82" />
-            <path d="M84 26 C 90 16, 98 19, 95 26 C 92 30, 87 28, 84 26 Z" fill="#6E1A2B" opacity="0.82" />
-            <path d="M82 28 L77 44 M86 28 L91 42" stroke="#6E1A2B" strokeWidth="1.2" strokeLinecap="round" opacity="0.72" />
-          </g>
-
-          {/* Top-right mirrored delicate botanical pine branch & tiny holly sprig */}
-          <g transform="translate(1440, 0) scale(-1, 1)">
-            <g stroke="#1F3B2E" strokeWidth="1.15" strokeLinecap="round" fill="none" opacity="0.72">
-              <path d="M-4 28 C 46 26, 98 34, 152 18" />
-              <path d="M24 28 L42 12 M44 28 L66 14 M66 28 L88 18 M92 28 L114 14 M118 24 L138 12" />
-              <path d="M22 30 L34 48 M48 30 L62 50 M76 30 L92 46 M106 27 L122 40" />
-              <path d="M40 30 C 30 42, 34 52, 46 48 C 48 40, 46 34, 40 30 Z" fill="#1F3B2E" fillOpacity="0.14" />
-              <path d="M58 29 C 68 41, 64 51, 52 47 C 50 39, 52 33, 58 29 Z" fill="#1F3B2E" fillOpacity="0.14" />
-            </g>
-            <g>
-              <circle cx="49" cy="31" r="2.6" fill="#5E1624" />
-              <circle cx="55" cy="35" r="2.2" fill="#5E1624" />
-              <circle cx="44" cy="36" r="2.1" fill="#5E1624" />
-              <path d="M84 26 C 78 16, 70 19, 73 26 C 76 30, 81 28, 84 26 Z" fill="#6E1A2B" opacity="0.82" />
-              <path d="M84 26 C 90 16, 98 19, 95 26 C 92 30, 87 28, 84 26 Z" fill="#6E1A2B" opacity="0.82" />
-              <path d="M82 28 L77 44 M86 28 L91 42" stroke="#6E1A2B" strokeWidth="1.2" strokeLinecap="round" opacity="0.72" />
-            </g>
-          </g>
-
-          {/* Whisper-fine scattered tiny stars */}
-          {[
-            [210, 42, 4.5], [340, 24, 3.2], [520, 38, 3.6], [920, 34, 3.4], [1095, 22, 3.8], [1225, 44, 4.5],
-          ].map(([sx, sy, sr], i) => (
+      <>
+        <div className="top-garland-wrap is-christmas" aria-hidden="true">
+          <svg className="top-garland-svg" viewBox="0 0 1440 120" fill="none" preserveAspectRatio="xMidYMin slice">
             <path
-              key={i}
-              d={`M${sx} ${sy - sr} L${sx + sr * 0.25} ${sy - sr * 0.25} L${sx + sr} ${sy} L${sx + sr * 0.25} ${sy + sr * 0.25} L${sx} ${sy + sr} L${sx - sr * 0.25} ${sy + sr * 0.25} L${sx - sr} ${sy} L${sx - sr * 0.25} ${sy - sr * 0.25} Z`}
-              fill={i % 2 === 0 ? '#B89A62' : '#1F3B2E'}
-              opacity={i % 2 === 0 ? '0.68' : '0.42'}
+              d="M-10 8 Q 220 58, 500 8 M940 8 Q 1220 58, 1450 8"
+              stroke="rgba(255, 232, 168, 0.38)"
+              strokeWidth="1.1"
             />
-          ))}
-        </svg>
-      </div>
+            {lights.map((b, i) => (
+              <g key={i} className="fairy-bulb" style={{ animationDelay: b.d }}>
+                <circle cx={b.cx} cy={b.cy} r="10" fill={b.g} opacity="0.25" />
+                <circle cx={b.cx} cy={b.cy} r="2.8" fill={b.c} />
+              </g>
+            ))}
+          </svg>
+        </div>
+
+        {/* Animated Santa & 3 Running Reindeer Pulling the Sleigh */}
+        <div className="santa-sky-track" aria-hidden="true">
+          <div className="santa-sleigh-group">
+            {/* Golden dust trail behind sleigh */}
+            <svg width="160" height="72" viewBox="0 0 160 72" fill="none" className="sleigh-part">
+              <defs>
+                <linearGradient id="santaDust" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stopColor="rgba(255,232,145,0)" />
+                  <stop offset="100%" stopColor="rgba(255,232,145,0.65)" />
+                </linearGradient>
+              </defs>
+              <path d="M0 44 Q 24 38, 48 44" stroke="url(#santaDust)" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="3 6" />
+              <circle cx="14" cy="36" r="1.6" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="32" cy="50" r="1.4" fill="#FFE07D" opacity="0.9" />
+              {/* Sleigh runners */}
+              <path d="M44 58 Q 84 64, 124 56 Q 138 53, 134 42" stroke="#F8DF95" strokeWidth="2.8" strokeLinecap="round" />
+              <path d="M56 50 L62 59 M104 50 L102 58" stroke="#F8DF95" strokeWidth="2" />
+              {/* Crimson & Gold Sleigh body */}
+              <path d="M46 36 C 46 50, 66 54, 106 54 C 122 54, 128 45, 128 32 L116 32 C 114 40, 102 42, 82 42 C 66 42, 58 32, 52 26 Z" fill="#B81224" stroke="#F8DF95" strokeWidth="1.4" />
+              {/* Gift sack overflowing */}
+              <ellipse cx="70" cy="30" rx="12" ry="11" fill="#8D5524" stroke="#6E3B18" strokeWidth="1" />
+              <rect x="58" y="20" width="9" height="9" rx="1.5" fill="#147A4B" stroke="#F5D276" strokeWidth="0.9" />
+              <rect x="74" y="18" width="8" height="10" rx="1.5" fill="#FFFFFF" stroke="#C8102E" strokeWidth="0.9" />
+              {/* Santa Claus */}
+              <path d="M88 38 C 88 26, 108 26, 109 42 L88 44 Z" fill="#D62839" stroke="#8E0B1D" strokeWidth="0.9" />
+              <circle cx="99" cy="24" r="6.5" fill="#FFD9BF" />
+              {/* Fluffy white beard */}
+              <path d="M93 25 C 93 34, 106 34, 107 25 C 103 28, 97 28, 93 25 Z" fill="#FFFFFF" />
+              {/* Classic Santa Hat */}
+              <path d="M92 20 C 96 9, 108 10, 114 17 L105 20 Z" fill="#D62839" />
+              <rect x="91" y="18.5" width="16" height="3.2" rx="1.6" fill="#FFFFFF" />
+              <circle cx="115" cy="17" r="2.6" fill="#FFFFFF" />
+              {/* Golden reins leading to deer */}
+              <path d="M108 32 Q 134 38, 160 32" stroke="#F8DF95" strokeWidth="1.3" />
+            </svg>
+            <div className="sleigh-reindeer-team">
+              <RunningReindeer scale={0.76} delay="0s" />
+              <RunningReindeer scale={0.8} delay="0.14s" />
+              <RunningReindeer scale={0.84} glowNose delay="0.28s" />
+            </div>
+          </div>
+        </div>
+      </>
     );
   }
 
+  // New Year: UNCHANGED vibrant gold, magenta, cyan & violet hanging chandelier stars
+  const nyStars = [
+    { x: 64, y: 92, s: 15, c: '#FFE066', d: '0s' },
+    { x: 140, y: 66, s: 11, c: '#FF5FA2', d: '0.7s' },
+    { x: 220, y: 114, s: 13, c: '#4CE8FF', d: '0.3s' },
+    { x: 304, y: 74, s: 9, c: '#C48CFF', d: '1.1s' },
+    { x: 1136, y: 74, s: 9, c: '#C48CFF', d: '0.4s' },
+    { x: 1220, y: 114, s: 13, c: '#4CE8FF', d: '1.2s' },
+    { x: 1300, y: 66, s: 11, c: '#FF5FA2', d: '0.6s' },
+    { x: 1376, y: 92, s: 15, c: '#FFE066', d: '0.9s' },
+  ];
+
   return (
-    <div className="top-garland ny-garland" aria-hidden="true">
-      <svg viewBox="0 0 1440 210" preserveAspectRatio="xMidYMin slice" className="garland-svg-rich">
+    <div className="top-garland-wrap is-new-year" aria-hidden="true">
+      <svg className="top-garland-svg" viewBox="0 0 1440 180" fill="none" preserveAspectRatio="xMidYMin slice">
         <defs>
-          <radialGradient id="starHalo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFF7D6" stopOpacity="0.95" />
-            <stop offset="45%" stopColor="#FFD25A" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#FFD25A" stopOpacity="0" />
-          </radialGradient>
-          <linearGradient id="decoGold" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#FFF0B8" stopOpacity="0.78" />
-            <stop offset="100%" stopColor="#C99220" stopOpacity="0.08" />
-          </linearGradient>
+          <filter id="nyGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.5" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
         </defs>
-
-        <g stroke="url(#decoGold)" strokeWidth="1.15" opacity="0.5">
-          {Array.from({ length: 19 }, (_, i) => {
-            const angle = (Math.PI * i) / 18;
-            const x2 = 720 + Math.cos(angle) * 460;
-            const y2 = Math.sin(angle) * 200;
-            return <line key={i} x1="720" y1="0" x2={x2} y2={y2} />;
-          })}
-        </g>
-
         <path
-          d="M0 40 Q 220 92 440 24 Q 720 110 1000 24 Q 1220 92 1440 40"
-          fill="none"
-          stroke="#FFE084"
-          strokeWidth="1.3"
-          opacity="0.52"
+          d="M-10 20 Q 190 88, 410 4 M1030 4 Q 1250 88, 1450 20"
+          stroke="rgba(255, 224, 102, 0.45)"
+          strokeWidth="1.2"
+        />
+        {nyStars.map((st, idx) => (
+          <g key={idx} className="twinkle-drop" style={{ animationDelay: st.d }} filter="url(#nyGlow)">
+            <line x1={st.x} y1="0" x2={st.x} y2={st.y - st.s} stroke={st.c} strokeWidth="0.9" opacity="0.55" />
+            <path
+              d={`M${st.x} ${st.y - st.s} L${st.x + st.s * 0.24} ${st.y - st.s * 0.24} L${st.x + st.s} ${st.y} L${st.x + st.s * 0.24} ${st.y + st.s * 0.24} L${st.x} ${st.y + st.s} L${st.x - st.s * 0.24} ${st.y + st.s * 0.24} L${st.x - st.s} ${st.y} L${st.x - st.s * 0.24} ${st.y - st.s * 0.24} Z`}
+              fill={st.c}
+            />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+function FrostedPineTree({ side = 'left' }) {
+  const id = side;
+  return (
+    <svg
+      className={`side-snow-tree tree-${side}`}
+      viewBox="0 0 260 460"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id={`fir-${id}`} x1="130" y1="40" x2="130" y2="410" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#287A56" />
+          <stop offset="48%" stopColor="#17523A" />
+          <stop offset="100%" stopColor="#0C2E20" />
+        </linearGradient>
+        <linearGradient id={`snowCap-${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="68%" stopColor="#E6F2FA" />
+          <stop offset="100%" stopColor="#BDD6E8" />
+        </linearGradient>
+        <radialGradient id={`starGlow-${id}`} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF8C4" stopOpacity="0.95" />
+          <stop offset="42%" stopColor="#FFD24C" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#FFD24C" stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={`orbR-${id}`} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#FF7A88" />
+          <stop offset="50%" stopColor="#C8102E" />
+          <stop offset="100%" stopColor="#5C0612" />
+        </radialGradient>
+        <radialGradient id={`orbG-${id}`} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#FFF6C4" />
+          <stop offset="55%" stopColor="#E5B647" />
+          <stop offset="100%" stopColor="#855D12" />
+        </radialGradient>
+        <radialGradient id={`orbB-${id}`} cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#D4F0FF" />
+          <stop offset="55%" stopColor="#68A8D8" />
+          <stop offset="100%" stopColor="#24567A" />
+        </radialGradient>
+      </defs>
+
+      {/* Soft star aura */}
+      <circle cx="130" cy="42" r="44" fill={`url(#starGlow-${id})`} className="fairy-bulb" />
+
+      {/* Trunk with bark shadow */}
+      <rect x="110" y="394" width="40" height="58" rx="6" fill="#4A2714" />
+      <rect x="114" y="394" width="12" height="54" rx="4" fill="#63361C" opacity="0.5" />
+
+      {/* Layered evergreen fir tiers */}
+      <path d="M130 225 C 88 286, 40 344, 10 388 Q 70 408 130 398 Q 190 408 250 388 C 220 344, 172 286, 130 225 Z" fill={`url(#fir-${id})`} />
+      <path d="M130 165 C 94 218, 52 272, 24 316 Q 77 334 130 324 Q 183 334 236 316 C 208 272, 166 218, 130 165 Z" fill={`url(#fir-${id})`} />
+      <path d="M130 108 C 98 156, 62 206, 38 244 Q 84 260 130 250 Q 176 260 222 244 C 198 206, 162 156, 130 108 Z" fill={`url(#fir-${id})`} />
+      <path d="M130 56 C 106 96, 78 138, 58 172 Q 94 186 130 178 Q 166 186 202 172 C 182 138, 154 96, 130 56 Z" fill={`url(#fir-${id})`} />
+
+      {/* Realistic thick frozen snow draped across every tier & edge */}
+      <path d="M130 56 C 114 82, 96 106, 78 128 Q 92 140 108 132 Q 124 146 138 134 Q 154 146 170 134 Q 180 130 184 128 C 166 106, 146 82, 130 56 Z" fill={`url(#snowCap-${id})`} />
+      <path d="M58 172 Q 74 162 90 176 Q 110 164 130 178 Q 150 164 170 176 Q 186 162 202 172 Q 190 190 174 184 Q 156 196 138 184 Q 120 196 102 184 Q 84 196 68 184 Z" fill={`url(#snowCap-${id})`} />
+      <path d="M38 244 Q 58 232 76 248 Q 100 234 126 250 Q 152 234 178 248 Q 200 234 222 244 Q 206 266 186 258 Q 162 272 138 258 Q 112 272 88 258 Q 64 270 46 256 Z" fill={`url(#snowCap-${id})`} />
+      <path d="M24 316 Q 48 302 72 320 Q 98 304 128 322 Q 158 304 186 320 Q 212 304 236 316 Q 218 340 194 330 Q 166 346 138 332 Q 108 346 80 330 Q 52 342 32 328 Z" fill={`url(#snowCap-${id})`} />
+      <path d="M10 388 Q 38 372 68 392 Q 100 374 130 394 Q 162 374 194 392 Q 224 374 250 388 Q 230 412 202 402 Q 170 418 136 402 Q 100 418 68 402 Q 38 414 18 400 Z" fill={`url(#snowCap-${id})`} />
+
+      {/* Warm golden tinsel garland swoops */}
+      <path d="M74 166 Q 130 192 186 164 M56 238 Q 130 272 204 234 M38 310 Q 130 350 222 304 M24 380 Q 130 420 236 374" stroke="#F5D276" strokeWidth="2.4" strokeLinecap="round" opacity="0.72" />
+
+      {/* Shimmering baubles */}
+      <circle cx="96" cy="188" r="9.5" fill={`url(#orbR-${id})`} />
+      <circle cx="158" cy="176" r="8.5" fill={`url(#orbG-${id})`} />
+      <circle cx="76" cy="264" r="11" fill={`url(#orbB-${id})`} />
+      <circle cx="136" cy="258" r="11.5" fill={`url(#orbR-${id})`} />
+      <circle cx="186" cy="260" r="9.5" fill={`url(#orbG-${id})`} />
+      <circle cx="62" cy="338" r="12" fill={`url(#orbG-${id})`} />
+      <circle cx="118" cy="346" r="12.5" fill={`url(#orbR-${id})`} />
+      <circle cx="176" cy="338" r="11" fill={`url(#orbB-${id})`} />
+      <circle cx="208" cy="382" r="10.5" fill={`url(#orbR-${id})`} />
+      <circle cx="92" cy="390" r="10.5" fill={`url(#orbG-${id})`} />
+
+      {/* Twinkling fairy lights */}
+      {[
+        [114, 152, '#FFF6C2', '0s'],
+        [146, 158, '#FFFFFF', '0.6s'],
+        [82, 224, '#FFE07D', '1.1s'],
+        [164, 218, '#FFF6C2', '0.3s'],
+        [52, 294, '#FFFFFF', '1.4s'],
+        [148, 298, '#FFE07D', '0.8s'],
+        [198, 302, '#FFF6C2', '0.5s'],
+        [44, 366, '#FFE07D', '1.2s'],
+        [152, 370, '#FFFFFF', '0.2s'],
+        [218, 364, '#FFE07D', '0.9s'],
+      ].map(([cx, cy, c, d], i) => (
+        <circle key={i} cx={cx} cy={cy} r="3.4" fill={c} className="fairy-bulb" style={{ animationDelay: d }} />
+      ))}
+
+      {/* Golden Tree Topper Star */}
+      <path
+        d="M130 14 L136.5 32 L156 32 L140 43.5 L146 61 L130 50 L114 61 L120 43.5 L104 32 L123.5 32 Z"
+        fill="#FFE066"
+        stroke="#FFF8D1"
+        strokeWidth="1.2"
+      />
+    </svg>
+  );
+}
+
+function RealisticSnowman() {
+  return (
+    <svg className="side-snowman-svg" viewBox="0 0 160 220" fill="none" aria-hidden="true">
+      <defs>
+        <radialGradient id="snowBall" cx="34%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="65%" stopColor="#EDF5FC" />
+          <stop offset="100%" stopColor="#B8D0E4" />
+        </radialGradient>
+        <linearGradient id="scarfRed" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#E63946" />
+          <stop offset="100%" stopColor="#8E0B1D" />
+        </linearGradient>
+        <linearGradient id="carrot" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#FF9F1C" />
+          <stop offset="100%" stopColor="#D65A00" />
+        </linearGradient>
+        <linearGradient id="hatBody" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#3B3D47" />
+          <stop offset="55%" stopColor="#1D1F26" />
+          <stop offset="100%" stopColor="#0E1014" />
+        </linearGradient>
+      </defs>
+
+      {/* Soft shadow under snowman */}
+      <ellipse cx="82" cy="204" rx="52" ry="11" fill="rgba(68, 104, 140, 0.34)" />
+
+      {/* Realistic twig arms */}
+      <g stroke="#5A351E" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M46 112 L14 88 M24 96 L12 100 M26 98 L26 84" />
+        <path d="M116 112 L148 86 M136 96 L150 96 M134 98 L138 82" />
+      </g>
+
+      {/* Bottom snow sphere */}
+      <circle cx="82" cy="164" r="42" fill="url(#snowBall)" />
+      {/* Middle snow sphere */}
+      <circle cx="82" cy="112" r="32" fill="url(#snowBall)" />
+      {/* Coal buttons */}
+      <circle cx="80" cy="106" r="3.4" fill="#1C1E24" />
+      <circle cx="80" cy="122" r="3.4" fill="#1C1E24" />
+      <circle cx="80" cy="148" r="3.8" fill="#1C1E24" />
+
+      {/* Head snow sphere */}
+      <circle cx="82" cy="66" r="24" fill="url(#snowBall)" />
+      {/* Rosy cheeks */}
+      <circle cx="67" cy="70" r="4.5" fill="rgba(255, 118, 130, 0.34)" />
+      <circle cx="94" cy="70" r="4.5" fill="rgba(255, 118, 130, 0.34)" />
+      {/* Shiny coal eyes */}
+      <circle cx="72" cy="60" r="2.8" fill="#15171C" />
+      <circle cx="71" cy="59" r="0.9" fill="#FFFFFF" />
+      <circle cx="88" cy="60" r="2.8" fill="#15171C" />
+      <circle cx="87" cy="59" r="0.9" fill="#FFFFFF" />
+      {/* Carrot nose */}
+      <path d="M79 65 L52 70 L79 73 Z" fill="url(#carrot)" />
+      {/* Coal smile */}
+      <circle cx="70" cy="78" r="1.7" fill="#1D1F26" />
+      <circle cx="76" cy="81" r="1.7" fill="#1D1F26" />
+      <circle cx="83" cy="81" r="1.7" fill="#1D1F26" />
+      <circle cx="89" cy="78" r="1.7" fill="#1D1F26" />
+
+      {/* Fluttering knit crimson scarf */}
+      <g className="scarf-tail" style={{ transformOrigin: '62px 92px' }}>
+        <path d="M62 92 L46 130 L58 134 L72 95 Z" fill="url(#scarfRed)" />
+        <path d="M48 124 L60 128 M51 116 L63 120" stroke="#F8DF95" strokeWidth="1.6" opacity="0.7" />
+      </g>
+      <path d="M56 86 Q 82 98 108 86 L108 98 Q 82 110 56 98 Z" fill="url(#scarfRed)" />
+
+      {/* Classic Wool Top Hat with Snow Dusting */}
+      <g transform="rotate(-6 82 44)">
+        <ellipse cx="82" cy="46" rx="28" ry="6.5" fill="url(#hatBody)" />
+        <rect x="62" y="14" width="40" height="33" rx="4" fill="url(#hatBody)" />
+        <rect x="62" y="38" width="40" height="7" fill="#C8102E" />
+        {/* Real snow frosting on top hat brim & crown */}
+        <path d="M62 17 Q 76 8 92 16 Q 99 12 102 18 Q 86 22 62 18 Z" fill="#FFFFFF" />
+        <path d="M58 45 Q 68 41 78 46 Q 68 49 58 47 Z" fill="rgba(255,255,255,0.88)" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Bottom snow-ground scene: snow-frozen pine trees on BOTH sides,
+ * realistic snowman, articulated running reindeer & thick rolling snowdrifts!
+ */
+export function FestiveSideBackdrop({ occasion = 'christmas' }) {
+  if (occasion !== 'christmas') return null;
+
+  return (
+    <div className="christmas-snow-ground" aria-hidden="true">
+      {/* Snow-frozen evergreen trees framing left & right edges */}
+      <FrostedPineTree side="left" />
+      <FrostedPineTree side="right" />
+
+      {/* Realistic snowman standing in the snowdrift */}
+      <RealisticSnowman />
+
+      {/* Running reindeer happily galloping across the snowy bottom hills */}
+      <div className="ground-deer-runner runner-one">
+        <RunningReindeer scale={0.96} delay="0s" />
+      </div>
+      <div className="ground-deer-runner runner-two">
+        <RunningReindeer scale={0.82} glowNose delay="0.22s" />
+      </div>
+
+      {/* Soft fallen snow bank along the very bottom edge */}
+      <svg className="snow-ground-svg" viewBox="0 0 1440 110" fill="none" preserveAspectRatio="none">
+        <path
+          d="M0 54 Q 180 20, 390 48 T 820 38 T 1220 50 Q 1350 32, 1440 46 L1440 110 L0 110 Z"
+          fill="rgba(216, 234, 248, 0.72)"
         />
         <path
-          d="M420 0 A 300 120 0 0 0 1020 0"
-          fill="none"
-          stroke="#E8F0FF"
-          strokeWidth="1"
-          strokeDasharray="3 8"
-          opacity="0.46"
+          d="M0 70 Q 220 42, 480 64 T 980 54 T 1440 68 L1440 110 L0 110 Z"
+          fill="rgba(255, 255, 255, 0.96)"
         />
-
-        <g stroke="#FFE084" strokeWidth="1.2" fill="none" opacity="0.58">
-          <path d="M0 160 A 160 160 0 0 0 160 0" />
-          <path d="M0 125 A 125 125 0 0 0 125 0" strokeDasharray="4 6" />
-          <path d="M0 90 A 90 90 0 0 0 90 0" />
-          <line x1="0" y1="0" x2="175" y2="95" opacity="0.55" />
-          <line x1="0" y1="0" x2="120" y2="150" opacity="0.45" />
-
-          <path d="M1440 160 A 160 160 0 0 1 1280 0" />
-          <path d="M1440 125 A 125 125 0 0 1 1315 0" strokeDasharray="4 6" />
-          <path d="M1440 90 A 90 90 0 0 1 1350 0" />
-          <line x1="1440" y1="0" x2="1265" y2="95" opacity="0.55" />
-          <line x1="1440" y1="0" x2="1320" y2="150" opacity="0.45" />
-        </g>
-
-        <g className="swaying-ornament" style={{ transformOrigin: '240px 0px', animationDelay: '0.4s' }}>
-          <line x1="240" y1="0" x2="240" y2="62" stroke="#FFE084" strokeWidth="0.95" opacity="0.72" />
-          <circle cx="240" cy="80" r="26" fill="url(#starHalo)" opacity="0.5" />
-          <path d="M244 63 A 18 18 0 1 0 256 91 A 14 14 0 1 1 244 63 Z" fill="#FFE082" />
-        </g>
-
-        <HangingStarOrnament x={148} stringLen={84} size={16} color="#FFE084" delay={0} />
-        <HangingStarOrnament x={312} stringLen={48} size={12} color="#B8E4FF" delay={1.2} />
-        <HangingStarOrnament x={1128} stringLen={48} size={12} color="#FFBCE0" delay={0.8} />
-        <HangingStarOrnament x={1200} stringLen={82} size={18} color="#FFE084" delay={1.6} />
-        <HangingStarOrnament x={1292} stringLen={114} size={14} color="#D2B0FF" delay={0.3} />
-        <HangingStarOrnament x={1242} stringLen={34} size={9} color="#FFFFFF" delay={2.1} />
-        <HangingStarOrnament x={196} stringLen={36} size={9} color="#FFFFFF" delay={1.9} />
       </svg>
     </div>
   );
@@ -539,56 +410,32 @@ export function CardTopCrest({ occasion = 'christmas' }) {
 
   if (isChristmas) {
     return (
-      <div className="card-top-crest" aria-hidden="true">
-        <svg width="220" height="46" viewBox="0 0 220 46" fill="none">
-          <path
-            d="M16 25 C 46 19, 76 21, 98 23 M204 25 C 174 19, 144 21, 122 23"
-            stroke="#16704A"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <g fill="#1B8256" fillOpacity="0.24" stroke="#16704A" strokeWidth="1.1">
-            <path d="M40 22 C 46 12, 58 11, 64 19 C 56 23, 46 24, 40 22 Z" />
-            <path d="M66 21 C 72 10, 84 9, 90 19 C 82 23, 72 23, 66 21 Z" />
-            <path d="M48 24 C 52 34, 64 35, 70 26 C 62 23, 54 23, 48 24 Z" />
-
-            <path d="M180 22 C 174 12, 162 11, 156 19 C 164 23, 174 24, 180 22 Z" />
-            <path d="M154 21 C 148 10, 136 9, 130 19 C 138 23, 148 23, 154 21 Z" />
-            <path d="M172 24 C 168 34, 156 35, 150 26 C 158 23, 166 23, 172 24 Z" />
-          </g>
-          {/* Mini golden tree accents on flanks */}
-          <path d="M24 14 L29 26 H19 Z" fill="#16704A" stroke="#D9A436" strokeWidth="0.7" />
-          <path d="M196 14 L201 26 H191 Z" fill="#16704A" stroke="#D9A436" strokeWidth="0.7" />
-          {/* Crimson center ribbon bow */}
-          <path d="M110 22 C 98 11, 86 15, 90 25 C 93 32, 104 28, 110 24 Z" fill="#C41635" stroke="#EBC05A" strokeWidth="0.8" />
-          <path d="M110 22 C 122 11, 134 15, 130 25 C 127 32, 116 28, 110 24 Z" fill="#C41635" stroke="#EBC05A" strokeWidth="0.8" />
-          <path d="M107 26 L98 42 L106 38 L110 29 Z" fill="#8C0E26" />
-          <path d="M113 26 L122 42 L114 38 L110 29 Z" fill="#8C0E26" />
-          <circle cx="110" cy="23" r="4.5" fill="#E01F42" stroke="#FFE084" strokeWidth="0.9" />
-          <circle cx="84" cy="27" r="2.8" fill="#CC1432" />
-          <circle cx="78" cy="30" r="2.3" fill="#CC1432" />
-          <circle cx="136" cy="27" r="2.8" fill="#CC1432" />
-          <circle cx="142" cy="30" r="2.3" fill="#CC1432" />
+      <div className="card-top-crest is-christmas" aria-hidden="true">
+        <svg width="210" height="40" viewBox="0 0 210 40" fill="none">
+          <path d="M10 20 H70 M140 20 H200" stroke="#C9A24B" strokeWidth="1.1" strokeLinecap="round" opacity="0.85" />
+          <path d="M105 21 C 94 12, 81 9, 72 16 C 78 23, 92 25, 105 21 Z" fill="#147A4B" stroke="#084027" strokeWidth="0.9" />
+          <path d="M105 21 C 116 12, 129 9, 138 16 C 132 23, 118 25, 105 21 Z" fill="#147A4B" stroke="#084027" strokeWidth="0.9" />
+          <path d="M105 18 C 95 7, 85 11, 90 20 C 93 25, 101 23, 105 20 Z" fill="#D62839" />
+          <path d="M105 18 C 115 7, 125 11, 120 20 C 117 25, 109 23, 105 20 Z" fill="#D62839" />
+          <path d="M103 23 L96 36 L102 32 L105 25 Z" fill="#9E0B1D" />
+          <path d="M107 23 L114 36 L108 32 L105 25 Z" fill="#9E0B1D" />
+          <circle cx="105" cy="19" r="3.8" fill="#FF4D5E" stroke="#FCE7A2" strokeWidth="0.9" />
+          <circle cx="64" cy="20" r="2.4" fill="#D62839" />
+          <circle cx="146" cy="20" r="2.4" fill="#D62839" />
         </svg>
       </div>
     );
   }
 
   return (
-    <div className="card-top-crest ny" aria-hidden="true">
-      <svg width="220" height="46" viewBox="0 0 220 46" fill="none">
-        <path d="M18 23 H74 M146 23 H202" stroke="#D9A436" strokeWidth="1.3" opacity="0.9" />
-        <path d="M40 16 H70 M150 16 H180 M40 30 H70 M150 30 H180" stroke="#7E97C9" strokeWidth="0.9" opacity="0.7" />
-        <path d="M110 2 L113.8 17 L129 23 L113.8 29 L110 44 L106.2 29 L91 23 L106.2 17 Z" fill="#E8B84A" />
-        <circle cx="110" cy="23" r="6.2" fill="#FFFFFF" stroke="#173F8F" strokeWidth="1.3" />
-        <circle cx="110" cy="23" r="2.4" fill="#E8B84A" />
-        {/* Side mini fireworks bursts */}
-        <g stroke="#173F8F" strokeWidth="1" opacity="0.65">
-          <path d="M26 16 L26 30 M19 23 L33 23 M21 18 L31 28 M31 18 L21 28" />
-          <path d="M194 16 L194 30 M187 23 L201 23 M189 18 L199 28 M199 18 L189 28" />
-        </g>
-        <path d="M80 19 L84.5 23 L80 27 L75.5 23 Z" fill="#7C44D4" opacity="0.82" />
-        <path d="M140 19 L144.5 23 L140 27 L135.5 23 Z" fill="#7C44D4" opacity="0.82" />
+    <div className="card-top-crest is-new-year" aria-hidden="true">
+      <svg width="210" height="40" viewBox="0 0 210 40" fill="none">
+        <path d="M10 20 H74 M136 20 H200" stroke="#D9A436" strokeWidth="1.1" strokeLinecap="round" opacity="0.88" />
+        <path d="M105 3 L108.5 15 L121 20 L108.5 25 L105 37 L101.5 25 L89 20 L101.5 15 Z" fill="#F5C84B" stroke="#A87E29" strokeWidth="0.8" />
+        <circle cx="105" cy="20" r="4.2" fill="#FFFFFF" />
+        <circle cx="105" cy="20" r="2" fill="#FF4D94" />
+        <path d="M78 16 L81.5 20 L78 24 L74.5 20 Z" fill="#00C4E8" />
+        <path d="M132 16 L135.5 20 L132 24 L128.5 20 Z" fill="#9D4EDD" />
       </svg>
     </div>
   );
@@ -597,7 +444,7 @@ export function CardTopCrest({ occasion = 'christmas' }) {
 export function CornerFlourish({ occasion = 'christmas', position = 'top-left', className = '' }) {
   const isChristmas = occasion === 'christmas';
   const transforms = {
-    'top-left': '',
+    'top-left': 'none',
     'top-right': 'scaleX(-1)',
     'bottom-left': 'scaleY(-1)',
     'bottom-right': 'scale(-1, -1)',
@@ -607,50 +454,28 @@ export function CornerFlourish({ occasion = 'christmas', position = 'top-left', 
     <svg
       className={`corner-flourish corner-${position} ${className}`}
       style={{ transform: transforms[position] }}
-      width="72"
-      height="72"
-      viewBox="0 0 72 72"
+      width="64"
+      height="64"
+      viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
     >
       {isChristmas ? (
         <>
-          <path
-            d="M4 66C6 34 26 12 66 4"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            opacity="0.92"
-          />
-          <path
-            d="M12 46C6 38 10 28 22 26C21 35 18 42 12 46Z"
-            stroke="#16704A"
-            strokeWidth="1.2"
-            fill="#1B8256"
-            fillOpacity="0.25"
-          />
-          <path
-            d="M28 28C28 17 37 11 47 13C42 22 35 26 28 28Z"
-            stroke="#16704A"
-            strokeWidth="1.2"
-            fill="#1B8256"
-            fillOpacity="0.25"
-          />
-          <circle cx="17" cy="17" r="3.2" fill="#CC1432" />
-          <circle cx="25" cy="13" r="2.7" fill="#CC1432" />
-          <circle cx="14" cy="24" r="2.4" fill="#E8B84A" />
+          <path d="M3 58 C5 29, 23 10, 58 3" stroke="#C9A24B" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M10 39 C5 31, 9 23, 19 22 C18 29, 15 35, 10 39 Z" fill="#147A4B" fillOpacity="0.34" stroke="#147A4B" strokeWidth="1.1" />
+          <path d="M24 23 C24 14, 31 9, 40 11 C36 18, 29 21, 24 23 Z" fill="#147A4B" fillOpacity="0.34" stroke="#147A4B" strokeWidth="1.1" />
+          <circle cx="15" cy="15" r="3" fill="#D62839" />
+          <circle cx="23" cy="12" r="2.4" fill="#FF4D5E" />
+          <circle cx="12" cy="23" r="2.2" fill="#F5C84B" />
         </>
       ) : (
         <>
-          <path d="M4 62V4H62" stroke="currentColor" strokeWidth="1.45" opacity="0.92" />
-          <path d="M12 44V12H44" stroke="#7E97C9" strokeWidth="1.05" opacity="0.78" />
-          <path d="M20 20L32 8 M20 20L8 32" stroke="currentColor" strokeWidth="0.9" opacity="0.65" />
-          <path
-            d="M18 10L19.9 15.6L25.5 17.5L19.9 19.4L18 25L16.1 19.4L10.5 17.5L16.1 15.6L18 10Z"
-            fill="currentColor"
-          />
-          <circle cx="50" cy="12" r="1.8" fill="#7C44D4" opacity="0.8" />
-          <circle cx="12" cy="50" r="1.8" fill="#7C44D4" opacity="0.8" />
+          <path d="M3 54 V3 H54" stroke="#D9A436" strokeWidth="1.3" />
+          <path d="M10 38 V10 H38" stroke="#9D4EDD" strokeWidth="0.9" opacity="0.65" />
+          <path d="M17 9 L18.6 15.4 L25 17 L18.6 18.6 L17 25 L15.4 18.6 L9 17 L15.4 15.4 Z" fill="#F5C84B" />
+          <circle cx="44" cy="10" r="2" fill="#FF4D94" />
+          <circle cx="10" cy="44" r="2" fill="#00C4E8" />
         </>
       )}
     </svg>
@@ -662,20 +487,26 @@ export function OrnamentalDivider({ occasion = 'christmas', className = '' }) {
   return (
     <div className={`ornamental-divider ${className}`} aria-hidden="true">
       <span className="divider-line left" />
-      {isChristmas ? (
-        <svg width="46" height="18" viewBox="0 0 46 18" fill="none">
-          <path d="M23 1L25 7L31 9L25 11L23 17L21 11L15 9L21 7L23 1Z" fill="currentColor" />
-          <circle cx="7" cy="9" r="2.2" fill="#CC1432" opacity="0.9" />
-          <circle cx="39" cy="9" r="2.2" fill="#CC1432" opacity="0.9" />
-        </svg>
-      ) : (
-        <svg width="48" height="18" viewBox="0 0 48 18" fill="none">
-          <path d="M24 1L26 7L32 9L26 11L24 17L22 11L16 9L22 7L24 1Z" fill="currentColor" />
-          <path d="M8 5L9 8L12 9L9 10L8 13L7 10L4 9L7 8L8 5Z" fill="#7C44D4" opacity="0.85" />
-          <path d="M40 5L41 8L44 9L41 10L40 13L39 10L36 9L39 8L40 5Z" fill="#7C44D4" opacity="0.85" />
-        </svg>
-      )}
+      <svg width="38" height="14" viewBox="0 0 38 14" fill="none">
+        {isChristmas ? (
+          <>
+            <path d="M19 1 L20.8 5.4 L25 7 L20.8 8.6 L19 13 L17.2 8.6 L13 7 L17.2 5.4 Z" fill="#C9A24B" />
+            <circle cx="6" cy="7" r="2.2" fill="#D62839" />
+            <circle cx="32" cy="7" r="2.2" fill="#D62839" />
+          </>
+        ) : (
+          <>
+            <path d="M19 1 L21 5.2 L25 7 L21 8.8 L19 13 L17 8.8 L13 7 L17 5.2 Z" fill="#F5C84B" />
+            <path d="M6 4 L7 6 L9 7 L7 8 L6 10 L5 8 L3 7 L5 6 Z" fill="#FF4D94" />
+            <path d="M32 4 L33 6 L35 7 L33 8 L32 10 L31 8 L29 7 L31 6 Z" fill="#00C4E8" />
+          </>
+        )}
+      </svg>
       <span className="divider-line right" />
     </div>
   );
+}
+
+export function SantaCap() {
+  return null;
 }

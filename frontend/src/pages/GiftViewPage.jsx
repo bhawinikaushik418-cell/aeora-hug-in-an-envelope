@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Gift, Heart, RotateCcw, Share2 } from 'lucide-react';
+import { Gift, Heart, Pause, Play, RotateCcw, Share2 } from 'lucide-react';
 import { BRAND, getOccasionMeta } from '../config/brand.js';
 import { api } from '../lib/api.js';
 import { isGiftSaved, saveGiftLocally } from '../lib/savedGifts.js';
@@ -24,6 +24,7 @@ export default function GiftViewPage() {
   const [actionError, setActionError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [showShareDrawer, setShowShareDrawer] = useState(false);
+  const [ambiencePaused, setAmbiencePaused] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -94,7 +95,7 @@ export default function GiftViewPage() {
 
   return (
     <div className={`app-shell ${meta.themeClass}`}>
-      <AmbientEffects occasion={occasion} />
+      <AmbientEffects occasion={occasion} paused={ambiencePaused} />
       <TopFestiveGarland occasion={occasion} />
       <FestiveSideBackdrop occasion={occasion} />
       <Navbar occasion={occasion} />
@@ -170,7 +171,6 @@ export default function GiftViewPage() {
               </GreetingCard>
             </div>
 
-            {/* Recipient Instagram Story & High-Res Download drawer */}
             {showShareDrawer && (
               <div className="recipient-share-drawer">
                 <h3 className="drawer-title">Keep it close or share the moment</h3>
@@ -207,6 +207,14 @@ export default function GiftViewPage() {
         <p className="footer-privacy">
           Nobody is told whether you open, save, or use this gift.
         </p>
+        <button
+          type="button"
+          className="ambience-toggle-btn"
+          onClick={() => setAmbiencePaused((prev) => !prev)}
+        >
+          {ambiencePaused ? <Play size={12} /> : <Pause size={12} />}
+          <span>{ambiencePaused ? 'Play ambience' : 'Pause ambience'}</span>
+        </button>
       </footer>
     </div>
   );

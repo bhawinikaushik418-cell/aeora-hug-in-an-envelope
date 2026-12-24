@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Bookmark, Sparkles, TreePine } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import { BRAND, OCCASIONS } from '../config/brand.js';
 import { getSavedGifts } from '../lib/savedGifts.js';
 
-export default function Navbar({ occasion, onOccasionChange, showThemeSwitch = false }) {
+export default function Navbar({ occasion = 'christmas', onOccasionChange, showThemeSwitch = false }) {
   const location = useLocation();
   const savedCount = getSavedGifts().length;
+  const activeIndex = Math.max(0, OCCASIONS.findIndex((o) => o.id === occasion));
 
   return (
     <header className="site-header">
@@ -14,7 +15,7 @@ export default function Navbar({ occasion, onOccasionChange, showThemeSwitch = f
           <div className="brand-emblem-wrap">
             <img
               src={BRAND.assets.emblem}
-              alt="Aeora"
+              alt=""
               className="brand-emblem"
             />
           </div>
@@ -24,32 +25,36 @@ export default function Navbar({ occasion, onOccasionChange, showThemeSwitch = f
           </div>
         </Link>
 
-        <div className="header-actions">
-          {showThemeSwitch && onOccasionChange && (
-            <div className="theme-pill-switch" role="tablist" aria-label="Choose festive theme">
-              {OCCASIONS.map((item) => {
-                const active = occasion === item.id;
-                const Icon = item.id === 'christmas' ? TreePine : Sparkles;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    className={`theme-pill-btn ${active ? 'active' : ''}`}
-                    onClick={() => onOccasionChange(item.id)}
-                  >
-                    <Icon size={14} strokeWidth={1.8} />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        {showThemeSwitch && onOccasionChange ? (
+          <div className="theme-pill-switch" role="tablist" aria-label="Choose festive theme">
+            <span
+              className={`theme-pill-indicator ${activeIndex === 1 ? 'is-second' : ''}`}
+              aria-hidden="true"
+            />
+            {OCCASIONS.map((item) => {
+              const active = occasion === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  className={`theme-pill-btn ${active ? 'active' : ''}`}
+                  onClick={() => onOccasionChange(item.id)}
+                >
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <span aria-hidden="true" />
+        )}
 
+        <div className="header-actions">
           {savedCount > 0 && location.pathname !== '/saved' && (
             <Link to="/saved" className="saved-nav-link">
-              <Bookmark size={14} strokeWidth={1.8} />
+              <Bookmark size={14} strokeWidth={1.7} />
               <span>Saved ({savedCount})</span>
             </Link>
           )}

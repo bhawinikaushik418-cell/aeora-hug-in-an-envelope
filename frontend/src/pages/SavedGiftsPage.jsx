@@ -23,9 +23,9 @@ export default function SavedGiftsPage() {
       <main className="saved-page">
         <section className="share-hero">
           <div className="sealed-check-emblem">
-            <Bookmark size={22} />
+            <Bookmark size={20} strokeWidth={1.6} />
           </div>
-          <h1 className="hero-title">Saved Hugs</h1>
+          <h1 className="hero-title">Saved <em>Hugs</em></h1>
           <p className="hero-subtitle">
             Stored privately on this device only. Open them whenever you feel ready.
           </p>
@@ -46,9 +46,7 @@ export default function SavedGiftsPage() {
               return (
                 <article key={item.id} className="saved-card">
                   <div className="saved-card-top">
-                    <span className="eyebrow-pill">
-                      {meta.badge} {meta.emoji}
-                    </span>
+                    <span className="eyebrow-pill">{meta.badge}</span>
                     <button
                       type="button"
                       className="icon-ghost-btn"
