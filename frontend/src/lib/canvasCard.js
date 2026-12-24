@@ -208,16 +208,13 @@ export async function generateGreetingCardBlob({
   canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Luxury botanical pine, ribbon & champagne bokeh backdrop for Christmas; fireworks for New Year
+  // Christmas: quiet snowy twilight village backdrop; New Year: restored Pic 4 fireworks backdrop
   if (isChristmas) {
-    const xmasBg = await loadImage('/assets/bg-christmas-luxury.jpg');
+    const xmasBg = await loadImage('/assets/bg-christmas-village.jpg');
     if (xmasBg) {
-      drawCoverImage(ctx, xmasBg, W, H, 'rgba(250, 247, 240, 0.16)');
+      drawCoverImage(ctx, xmasBg, W, H, 'rgba(18, 28, 42, 0.14)');
     } else {
-      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.25, 80, W * 0.5, H * 0.5, H * 0.9);
-      bgGrad.addColorStop(0, '#FAF7F0');
-      bgGrad.addColorStop(1, '#DCE5DA');
-      ctx.fillStyle = bgGrad;
+      ctx.fillStyle = '#FAF6EE';
       ctx.fillRect(0, 0, W, H);
     }
   } else {
@@ -225,11 +222,7 @@ export async function generateGreetingCardBlob({
     if (bgImg) {
       drawCoverImage(ctx, bgImg, W, H, 'rgba(6, 14, 34, 0.18)');
     } else {
-      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.15, 80, W * 0.5, H * 0.5, H * 0.85);
-      bgGrad.addColorStop(0, '#2558BD');
-      bgGrad.addColorStop(0.5, '#123278');
-      bgGrad.addColorStop(1, '#08183D');
-      ctx.fillStyle = bgGrad;
+      ctx.fillStyle = '#0E1B2E';
       ctx.fillRect(0, 0, W, H);
     }
   }
@@ -393,13 +386,13 @@ export async function generateInstagramStoryBlob({
   canvas.height = H;
   const ctx = canvas.getContext('2d');
 
-  // Luxury botanical pine, ribbon & bokeh Story for Christmas; fireworks Story preserved for New Year
+  // Christmas: quiet snowy twilight village Story; New Year: restored Pic 4 fireworks Story
   if (isChristmas) {
-    const xmasStoryBg = await loadImage('/assets/bg-christmas-luxury.jpg');
+    const xmasStoryBg = await loadImage('/assets/bg-christmas-village.jpg');
     if (xmasStoryBg) {
-      drawCoverImage(ctx, xmasStoryBg, W, H, 'rgba(36, 70, 56, 0.34)');
+      drawCoverImage(ctx, xmasStoryBg, W, H, 'rgba(16, 24, 38, 0.24)');
     } else {
-      ctx.fillStyle = '#244638';
+      ctx.fillStyle = '#1E3B2E';
       ctx.fillRect(0, 0, W, H);
     }
   } else {
@@ -407,11 +400,7 @@ export async function generateInstagramStoryBlob({
     if (storyBgImg) {
       drawCoverImage(ctx, storyBgImg, W, H, 'rgba(6, 14, 34, 0.28)');
     } else {
-      const bg = ctx.createRadialGradient(W * 0.5, H * 0.24, 40, W * 0.5, H * 0.55, H * 0.8);
-      bg.addColorStop(0, '#265BC4');
-      bg.addColorStop(0.45, '#12337A');
-      bg.addColorStop(1, '#07173B');
-      ctx.fillStyle = bg;
+      ctx.fillStyle = '#0E1B2E';
       ctx.fillRect(0, 0, W, H);
     }
   }

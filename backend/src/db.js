@@ -56,6 +56,7 @@ function createSqliteAdapter() {
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NULL, NULL)
   `);
   const stmtFindById = db.prepare(`SELECT * FROM gifts WHERE id = ?`);
+  const stmtFindByCode = db.prepare(`SELECT * FROM gifts WHERE gift_code = ?`);
   const stmtFindCode = db.prepare(`SELECT 1 FROM gifts WHERE gift_code = ?`);
   const stmtMarkRevealed = db.prepare(`
     UPDATE gifts
@@ -90,6 +91,9 @@ function createSqliteAdapter() {
     },
     async findGiftById(id) {
       return mapRow(stmtFindById.get(id));
+    },
+    async findGiftByCode(code) {
+      return mapRow(stmtFindByCode.get(code));
     },
     async isGiftCodeTaken(code) {
       return Boolean(stmtFindCode.get(code));
@@ -150,6 +154,15 @@ function createSupabaseAdapter() {
         .from('gifts')
         .select('*')
         .eq('id', id)
+        .maybeSingle();
+      if (error) throw error;
+      return mapRow(data);
+    },
+    async findGiftByCode(code) {
+      const { data, error } = await supabase
+        .from('gifts')
+        .select('*')
+        .eq('gift_code', code)
         .maybeSingle();
       if (error) throw error;
       return mapRow(data);

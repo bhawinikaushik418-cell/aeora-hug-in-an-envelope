@@ -33,6 +33,8 @@ export const config = {
       'http://localhost:5173,http://127.0.0.1:5173,https://gift.aeora.com'
   ),
   giftExpiryDays: Math.max(1, Math.min(365, Number(process.env.GIFT_EXPIRY_DAYS || 90))),
+  // Optional server-to-server key for main Aeora backend coupon verification (never expose to frontend)
+  adminApiKey: process.env.ADMIN_API_KEY?.trim() || '',
   supabase: {
     url: process.env.SUPABASE_URL?.trim() || '',
     serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() || '',

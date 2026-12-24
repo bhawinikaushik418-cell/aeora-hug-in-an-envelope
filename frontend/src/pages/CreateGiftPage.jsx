@@ -1,14 +1,5 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  Eye,
-  Lock,
-  Mail,
-  RotateCcw,
-  Sparkles,
-  TreePine,
-} from 'lucide-react';
+import { useState, useRef } from 'react';
+import { RotateCcw } from 'lucide-react';
 import {
   BRAND,
   COPY,
@@ -18,14 +9,16 @@ import {
   getRelationshipMeta,
 } from '../config/brand.js';
 import { api } from '../lib/api.js';
+import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar.jsx';
 import AmbientEffects from '../components/AmbientEffects.jsx';
-import { CornerFlourish, FestiveSideBackdrop, TopFestiveGarland } from '../components/FestiveDecor.jsx';
+import { FestiveSideBackdrop, TopFestiveGarland } from '../components/FestiveDecor.jsx';
 import GreetingCard from '../components/GreetingCard.jsx';
 import EnvelopeExperience from '../components/EnvelopeExperience.jsx';
 
 export default function CreateGiftPage() {
   const navigate = useNavigate();
+  const studioRef = useRef(null);
 
   const [occasion, setOccasion] = useState('christmas');
   const [receiverName, setReceiverName] = useState('');
@@ -41,14 +34,16 @@ export default function CreateGiftPage() {
 
   const meta = getOccasionMeta(occasion);
   const relMeta = getRelationshipMeta(relationship);
-  const displayReceiver = receiverName.trim() || 'Someone Special';
+  const displayReceiver = receiverName.trim() || 'Someone special';
   const displaySender = senderName.trim() || null;
+
+  const scrollToStudio = () => {
+    studioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleRelationshipSelect = (newRelId) => {
     setRelationship(newRelId);
     const nextRel = getRelationshipMeta(newRelId);
-    // Automatically populate suggested message if the user hasn't customized it,
-    // or if the current note is empty or matches another default suggestion
     const isUsingAnyDefault = RELATIONSHIPS.some(
       (r) => r.defaultMessage.trim() === message.trim()
     );
@@ -65,7 +60,7 @@ export default function CreateGiftPage() {
 
   const validateForm = () => {
     if (!receiverName.trim()) {
-      setError("Please enter who this hug is for.");
+      setError('Please enter who this hug is for.');
       return false;
     }
     if (!message.trim()) {
@@ -96,7 +91,6 @@ export default function CreateGiftPage() {
         senderName: senderName.trim() || null,
       });
 
-      // Pass full draft in navigation state so Share page renders instantly
       navigate(`/share/${res.gift.id}`, {
         state: {
           gift: {
@@ -114,6 +108,10 @@ export default function CreateGiftPage() {
     }
   };
 
+  const handleOccasionChange = (next) => {
+    setOccasion(next);
+  };
+
   return (
     <div className={`app-shell ${meta.themeClass}`}>
       <AmbientEffects occasion={occasion} />
@@ -121,254 +119,240 @@ export default function CreateGiftPage() {
       <FestiveSideBackdrop occasion={occasion} />
       <Navbar
         occasion={occasion}
-        onOccasionChange={setOccasion}
+        onOccasionChange={handleOccasionChange}
         showThemeSwitch
       />
 
       <main className="create-page">
-        {/* Centered Editorial Hero */}
-        <section className="create-hero">
-          <div className="season-ribbon">
-            <span className="ribbon-star">✦</span>
-            <span>{occasion === 'christmas' ? 'Christmas Edition · 2026' : 'Happy New Year · 2027'}</span>
-            <span className="ribbon-star">✦</span>
+        {/* Clean editorial hero — single envelope lives inside the Live Preview below */}
+        <section className="opening-screen is-compact-hero" aria-label="Intro">
+          <div className="hero-copy">
+            <h1 className="hero-title">{COPY.create.heading}</h1>
+            <p className="hero-subtitle">{COPY.create.subtitle}</p>
           </div>
-          <div className="hero-eyebrow">
-            <span className="eyebrow-dot" />
-            <span>{BRAND.campaignName}</span>
-            <span className="eyebrow-sep">·</span>
-            <span>{BRAND.campaignTagline}</span>
-            <span className="eyebrow-dot" />
-          </div>
-          <h1 className="hero-title">{COPY.create.heading}</h1>
-          <p className="hero-subtitle">{COPY.create.subtitle}</p>
         </section>
 
-        {/* Main Studio Grid: Form + Live Festive Preview */}
-        <section className="studio-grid">
-          {/* Left: Personalisation Form */}
-          <form className="studio-form-card" onSubmit={handleSeal} noValidate>
-            <div className="form-card-inner">
-              {/* Occasion Picker */}
-              <div className="form-group">
-                <span className="form-label">Occasion</span>
-                <div className="occasion-grid" role="radiogroup" aria-label="Choose occasion">
-                  {OCCASIONS.map((item) => {
-                    const active = occasion === item.id;
-                    const Icon = item.id === 'christmas' ? TreePine : Sparkles;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        className={`occasion-tile ${active ? 'is-active' : ''}`}
-                        onClick={() => setOccasion(item.id)}
-                      >
-                        <div className="occasion-tile-top">
-                          <Icon size={18} strokeWidth={1.7} />
-                          <span className="occasion-emoji">{item.emoji}</span>
-                        </div>
-                        <span className="occasion-title">{item.label}</span>
-                        <span className="occasion-desc">{item.envelopeAccent}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+        {/* 2. Studio section below: form on the left, live preview on the right */}
+        <section className="studio-section" ref={studioRef} id="create">
+          <div className="studio-heading-row">
+            <h2 className="section-heading">Write your letter</h2>
+            <p className="section-lead">
+              Every word can be edited. Your sender name is completely optional.
+            </p>
+          </div>
 
-              {/* Recipient Name */}
-              <div className="form-group">
-                <label htmlFor="receiverName" className="form-label">
-                  {COPY.create.receiverLabel}
-                </label>
-                <input
-                  id="receiverName"
-                  type="text"
-                  maxLength={80}
-                  value={receiverName}
-                  onChange={(e) => {
-                    setReceiverName(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  placeholder={COPY.create.receiverPlaceholder}
-                  className="text-input"
-                  required
-                />
-              </div>
-
-              {/* Relationship Pills */}
-              <div className="form-group">
-                <span className="form-label">{COPY.create.relationshipLabel}</span>
-                <div className="relationship-chips" role="radiogroup" aria-label="Relationship">
-                  {RELATIONSHIPS.map((rel) => {
-                    const active = relationship === rel.id;
-                    return (
-                      <button
-                        key={rel.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        className={`rel-chip ${active ? 'is-active' : ''}`}
-                        onClick={() => handleRelationshipSelect(rel.id)}
-                      >
-                        {rel.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Editable Message */}
-              <div className="form-group">
-                <div className="label-row">
-                  <label htmlFor="giftMessage" className="form-label">
-                    {COPY.create.messageLabel}
-                  </label>
-                  <button
-                    type="button"
-                    className="reset-note-btn"
-                    onClick={handleResetMessage}
-                    title="Restore suggested message for this relationship"
-                  >
-                    <RotateCcw size={12} />
-                    <span>Use suggestion</span>
-                  </button>
-                </div>
-                <p className="field-helper">{COPY.create.messageHelper}</p>
-                <textarea
-                  id="giftMessage"
-                  rows={5}
-                  maxLength={COPY.create.maxMessageLength}
-                  value={message}
-                  onChange={(e) => {
-                    setMessage(e.target.value);
-                    setMessageEdited(true);
-                    if (error) setError(null);
-                  }}
-                  className="text-area"
-                  placeholder="Write something from the heart..."
-                  required
-                />
-                <div className="char-count-row">
-                  <button
-                    type="button"
-                    className="clear-note-btn"
-                    onClick={() => {
-                      setMessage('');
-                      setMessageEdited(true);
-                    }}
-                  >
-                    Clear note
-                  </button>
-                  <span
-                    className={`char-count ${
-                      message.length > COPY.create.maxMessageLength - 40 ? 'is-near-limit' : ''
-                    }`}
-                  >
-                    {message.length} / {COPY.create.maxMessageLength}
-                  </span>
-                </div>
-              </div>
-
-              {/* Optional Sender Name */}
-              <div className="form-group">
-                <label htmlFor="senderName" className="form-label">
-                  {COPY.create.senderLabel}
-                </label>
-                <input
-                  id="senderName"
-                  type="text"
-                  maxLength={80}
-                  value={senderName}
-                  onChange={(e) => setSenderName(e.target.value)}
-                  placeholder={COPY.create.senderPlaceholder}
-                  className="text-input"
-                />
-              </div>
-
-              {error && (
-                <p className="form-error" role="alert">
-                  {error}
-                </p>
-              )}
-
-              {/* Primary Action: Seal it 🦋 */}
-              <div className="form-submit-row">
-                <button type="submit" className="btn-primary-gold btn-lg full-width">
-                  <span>{COPY.create.sealButton}</span>
-                </button>
-                <p className="form-privacy-caption">
-                  <Lock size={12} />
-                  <span>
-                    Completely private — we never notify you if or when they open or redeem it.
-                  </span>
-                </p>
-              </div>
-            </div>
-          </form>
-
-          {/* Right: Live Festive Stationery & Envelope Preview */}
-          <div className="studio-preview-col">
-            <div className="preview-toolbar">
-              <span className="preview-label">
-                <Eye size={14} />
-                <span>Live preview</span>
-              </span>
-              <div className="preview-toggle">
-                <button
-                  type="button"
-                  className={previewMode === 'card' ? 'active' : ''}
-                  onClick={() => setPreviewMode('card')}
-                >
-                  <Sparkles size={13} />
-                  <span>Greeting Card</span>
-                </button>
-                <button
-                  type="button"
-                  className={previewMode === 'envelope' ? 'active' : ''}
-                  onClick={() => setPreviewMode('envelope')}
-                >
-                  <Mail size={13} />
-                  <span>Envelope</span>
-                </button>
-              </div>
-            </div>
-
-            <div className="preview-stage">
-              {previewMode === 'card' ? (
-                <GreetingCard
-                  occasion={occasion}
-                  receiverName={displayReceiver}
-                  senderName={displaySender}
-                  message={message}
-                  isPreview
-                >
-                  {/* Tasteful foil preview of the scratch gift strip */}
-                  <div className="preview-foil-teaser" aria-hidden="true">
-                    <span className="preview-foil-title">Scratch for your gift</span>
-                    <span className="preview-foil-sub">✦ &nbsp; UNIQUE CODE GENERATED ON SEAL &nbsp; ✦</span>
+          <div className="studio-grid">
+            {/* Left: Form */}
+            <form className="studio-form-card" onSubmit={handleSeal} noValidate>
+              <div className="form-card-inner">
+                <div className="form-group">
+                  <span className="form-label">Occasion</span>
+                  <div className="occasion-grid" role="radiogroup" aria-label="Choose occasion">
+                    {OCCASIONS.map((item) => {
+                      const active = occasion === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`occasion-tile ${active ? 'is-active' : ''}`}
+                          onClick={() => setOccasion(item.id)}
+                        >
+                          <span className="occasion-title">{item.label}</span>
+                          <span className="occasion-desc">{item.envelopeAccent}</span>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="preview-fine-note">{COPY.scratch.supportingNotice}</p>
-                </GreetingCard>
-              ) : (
-                <div className="preview-envelope-box">
-                  <EnvelopeExperience
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="receiverName" className="form-label">
+                    {COPY.create.receiverLabel}
+                  </label>
+                  <input
+                    id="receiverName"
+                    type="text"
+                    maxLength={80}
+                    value={receiverName}
+                    onChange={(e) => {
+                      setReceiverName(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder={COPY.create.receiverPlaceholder}
+                    className="text-input"
+                    required
+                  />
+                </div>
+
+                <div className="form-group">
+                  <span className="form-label">{COPY.create.relationshipLabel}</span>
+                  <div className="relationship-chips" role="radiogroup" aria-label="Relationship">
+                    {RELATIONSHIPS.map((rel) => {
+                      const active = relationship === rel.id;
+                      return (
+                        <button
+                          key={rel.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`rel-chip ${active ? 'is-active' : ''}`}
+                          onClick={() => handleRelationshipSelect(rel.id)}
+                        >
+                          {rel.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <div className="label-row">
+                    <label htmlFor="giftMessage" className="form-label">
+                      {COPY.create.messageLabel}
+                    </label>
+                    <button
+                      type="button"
+                      className="text-link-btn inline-link"
+                      onClick={handleResetMessage}
+                    >
+                      <RotateCcw size={12} aria-hidden="true" />
+                      <span>Use suggestion</span>
+                    </button>
+                  </div>
+                  <p className="field-helper">{COPY.create.messageHelper}</p>
+                  <textarea
+                    id="giftMessage"
+                    rows={5}
+                    maxLength={COPY.create.maxMessageLength}
+                    value={message}
+                    onChange={(e) => {
+                      setMessage(e.target.value);
+                      setMessageEdited(true);
+                      if (error) setError(null);
+                    }}
+                    className="text-area"
+                    placeholder="Write something from the heart..."
+                    required
+                  />
+                  <div className="char-count-row">
+                    <button
+                      type="button"
+                      className="text-link-btn inline-link muted"
+                      onClick={() => {
+                        setMessage('');
+                        setMessageEdited(true);
+                      }}
+                    >
+                      Clear note
+                    </button>
+                    <span
+                      className={`char-count ${
+                        message.length > COPY.create.maxMessageLength - 40 ? 'is-near-limit' : ''
+                      }`}
+                    >
+                      {message.length} / {COPY.create.maxMessageLength}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label htmlFor="senderName" className="form-label">
+                    {COPY.create.senderLabel}
+                  </label>
+                  <input
+                    id="senderName"
+                    type="text"
+                    maxLength={80}
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder={COPY.create.senderPlaceholder}
+                    className="text-input"
+                  />
+                </div>
+
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
+                )}
+
+                <div className="form-submit-row">
+                  <button type="submit" className="btn-primary btn-lg full-width">
+                    {COPY.create.sealButton}
+                  </button>
+                  <p className="form-privacy-caption">
+                    Completely private. We never notify you if or when they open or redeem it.
+                  </p>
+                </div>
+              </div>
+            </form>
+
+            {/* Right: Live preview */}
+            <div className="studio-preview-col">
+              <div className="preview-toolbar">
+                <span className="preview-label">Live preview</span>
+                <div className="preview-toggle" role="tablist" aria-label="Preview view">
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={previewMode === 'card'}
+                    className={previewMode === 'card' ? 'active' : ''}
+                    onClick={() => setPreviewMode('card')}
+                  >
+                    Greeting card
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={previewMode === 'envelope'}
+                    className={previewMode === 'envelope' ? 'active' : ''}
+                    onClick={() => setPreviewMode('envelope')}
+                  >
+                    Envelope
+                  </button>
+                </div>
+              </div>
+
+              <div className="preview-stage">
+                {previewMode === 'card' ? (
+                  <GreetingCard
                     occasion={occasion}
                     receiverName={displayReceiver}
                     senderName={displaySender}
                     message={message}
-                    compact
-                    showReplayHint
-                  />
-                </div>
-              )}
+                    isPreview
+                  >
+                    <div className="preview-gift-teaser" aria-hidden="true">
+                      <span className="preview-gift-title">Scratch for your gift</span>
+                      <span className="preview-gift-sub">Unique code generated when sealed</span>
+                    </div>
+                    <p className="preview-fine-note">{COPY.scratch.supportingNotice}</p>
+                  </GreetingCard>
+                ) : (
+                  <div className="preview-envelope-box">
+                    <EnvelopeExperience
+                      key={`preview-${occasion}`}
+                      occasion={occasion}
+                      receiverName={displayReceiver}
+                      senderName={displaySender}
+                      message={message}
+                      buttonLabel="Open envelope"
+                      compact
+                      stayOpen
+                      showReplayHint
+                      showIntro={false}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* Sealing Ceremony Modal — shown after clicking "Seal it 🦋" */}
+      {/* Sealing confirmation modal */}
       {isSealedModal && (
         <div
           className="modal-backdrop"
@@ -377,51 +361,36 @@ export default function CreateGiftPage() {
           aria-labelledby="sealed-modal-title"
         >
           <div className="sealed-modal">
-            <CornerFlourish occasion={occasion} position="top-left" className="modal-corner" />
-            <CornerFlourish occasion={occasion} position="top-right" className="modal-corner" />
-
-            <div className="sealed-wax-badge">
-              <img src={BRAND.assets.butterflyGold} alt="Aeora seal" />
+            <div className="sealed-wax-badge" aria-hidden="true">
+              <img src={BRAND.assets.butterflyGold} alt="" />
             </div>
-
-            <span className="eyebrow-pill">
-              {meta.badge} {meta.emoji}
-            </span>
 
             <h2 id="sealed-modal-title" className="sealed-modal-title">
-              Sealed with care for {displayReceiver}
+              Sealed for {displayReceiver}
             </h2>
             <p className="sealed-modal-copy">
-              Your private note is tucked safely inside its {occasion === 'christmas' ? 'burgundy & gold' : 'midnight & starlight'} envelope, stamped with Aeora’s butterfly seal.
-              {displaySender ? ` Signed “With love, ${displaySender}.”` : ' Signed softly “With love.”'}
+              Your note is tucked inside a handmade envelope with the Aeora wax seal.
+              {displaySender
+                ? ` Signed “With love, ${displaySender}.”`
+                : ' Signed “With love.”'}
             </p>
-
-            {/* Miniature sealed envelope summary card */}
-            <div className="sealed-mini-envelope">
-              <div className="mini-env-flap" />
-              <div className="mini-env-seal">
-                <img src={BRAND.assets.butterflyGold} alt="" />
-              </div>
-              <span className="mini-env-for">For {displayReceiver}</span>
-            </div>
 
             <div className="sealed-modal-actions">
               <button
                 type="button"
-                className="btn-primary-gold btn-lg full-width"
+                className="btn-primary btn-lg full-width"
                 onClick={handleSendHug}
                 disabled={submitting}
               >
-                <span>{submitting ? 'Creating your private link…' : COPY.create.nextButton}</span>
-                {!submitting && <ArrowRight size={17} />}
+                {submitting ? 'Creating your private link…' : COPY.create.nextButton}
               </button>
               <button
                 type="button"
-                className="btn-text-ivory"
+                className="text-link-btn"
                 onClick={() => setIsSealedModal(false)}
                 disabled={submitting}
               >
-                Go back & edit note
+                Go back and edit note
               </button>
             </div>
           </div>
@@ -429,12 +398,8 @@ export default function CreateGiftPage() {
       )}
 
       <footer className="site-footer">
-        <img src={BRAND.assets.logoFullLight} alt="Aeora" className="footer-logo" />
-        <p className="footer-tagline">
-          {BRAND.campaignName} · {BRAND.campaignTagline}
-        </p>
-        <p className="footer-privacy">
-          An independent Aeora gifting experience. Gifts are strictly private and encrypted by unique link.
+        <p className="footer-note">
+          Mind the Gift — a private digital letter from Aeora.
         </p>
       </footer>
     </div>

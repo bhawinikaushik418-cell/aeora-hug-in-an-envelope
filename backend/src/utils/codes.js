@@ -48,3 +48,13 @@ export function isValidEmail(email) {
   if (trimmed.length > 254) return false;
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
 }
+
+/**
+ * Validates the generated coupon code format: AEORA-XXXX-XXXX
+ */
+export function isValidGiftCode(code) {
+  if (typeof code !== 'string') return false;
+  return /^AEORA-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{4}$/.test(
+    code.trim().toUpperCase()
+  );
+}

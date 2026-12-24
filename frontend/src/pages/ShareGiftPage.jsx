@@ -46,7 +46,6 @@ export default function ShareGiftPage() {
     <div className={`app-shell ${meta.themeClass}`}>
       <AmbientEffects occasion={occasion} />
       <TopFestiveGarland occasion={occasion} />
-      <FestiveSideBackdrop occasion={occasion} />
       <Navbar occasion={occasion} />
 
       <main className="share-page">
@@ -59,47 +58,32 @@ export default function ShareGiftPage() {
           <div className="state-panel">
             <h2>We couldn’t find that gift</h2>
             <p>{error || 'This link may be incomplete or no longer available.'}</p>
-            <Link to="/" className="btn-primary-gold">
-              <Plus size={16} />
-              <span>Create a new hug</span>
+            <Link to="/" className="btn-primary">
+              Create a new hug
             </Link>
           </div>
         ) : (
           <>
             <section className="share-hero">
-              <div className="sealed-check-emblem">
-                <img src={BRAND.assets.butterflyGold} alt="Aeora" />
-              </div>
-              <span className="eyebrow-pill">
-                <Sparkles size={13} />
-                <span>
-                  Sealed for {gift.receiverName} · {meta.badge}
-                </span>
-              </span>
               <h1 className="hero-title">{COPY.share.heading}</h1>
               <p className="hero-subtitle">{COPY.share.subheading}</p>
 
               <div className="share-hero-actions">
                 <button
                   type="button"
-                  className="btn-secondary-glass"
+                  className="btn-outline-light"
                   onClick={() => setShowEnvelopePreview((prev) => !prev)}
                 >
-                  <Eye size={15} />
-                  <span>
-                    {showEnvelopePreview
-                      ? 'Hide envelope preview'
-                      : 'Preview envelope animation'}
-                  </span>
+                  {showEnvelopePreview
+                    ? 'Hide envelope preview'
+                    : 'Preview envelope'}
                 </button>
-                <Link to="/" className="btn-text-ivory">
-                  <ArrowLeft size={14} />
-                  <span>Send another hug</span>
+                <Link to="/" className="text-link-btn light">
+                  Send another hug
                 </Link>
               </div>
             </section>
 
-            {/* Safe sender preview (does NOT trigger reveal or claim!) */}
             {showEnvelopePreview && (
               <section className="share-preview-drawer">
                 <EnvelopeExperience
@@ -107,8 +91,11 @@ export default function ShareGiftPage() {
                   receiverName={gift.receiverName}
                   senderName={gift.senderName}
                   message={gift.message || ''}
+                  buttonLabel="Open envelope"
                   compact
+                  stayOpen
                   showReplayHint
+                  showIntro={false}
                 />
               </section>
             )}
@@ -119,10 +106,7 @@ export default function ShareGiftPage() {
       </main>
 
       <footer className="site-footer">
-        <img src={BRAND.assets.logoFullLight} alt="Aeora" className="footer-logo" />
-        <p className="footer-tagline">
-          {BRAND.campaignName} · {BRAND.campaignTagline}
-        </p>
+        <p className="footer-note">Mind the Gift — a private digital letter from Aeora.</p>
       </footer>
     </div>
   );

@@ -103,18 +103,14 @@ export default function GiftViewPage() {
         {loading ? (
           <div className="state-panel">
             <div className="loading-orb" />
-            <p>Unsealing your envelope…</p>
+            <p>Preparing your envelope…</p>
           </div>
         ) : loadError || !gift ? (
           <div className="state-panel">
-            <div className="sealed-check-emblem">
-              <img src={BRAND.assets.butterflyGold} alt="Aeora" />
-            </div>
             <h2>Envelope not found</h2>
             <p>{loadError || 'This gift link may be mistyped or no longer exists.'}</p>
-            <Link to="/" className="btn-primary-gold">
-              <Gift size={16} />
-              <span>Send a Hug in an Envelope</span>
+            <Link to="/" className="btn-primary">
+              Send a Hug in an Envelope
             </Link>
           </div>
         ) : !envelopeOpened ? (
@@ -124,6 +120,7 @@ export default function GiftViewPage() {
               receiverName={gift.receiverName}
               senderName={gift.senderName}
               message={gift.message}
+              buttonLabel="Open your hug"
               onOpened={() => setEnvelopeOpened(true)}
             />
           </section>
@@ -132,19 +129,17 @@ export default function GiftViewPage() {
             <div className="letter-top-actions">
               <button
                 type="button"
-                className="replay-pill-btn"
+                className="text-link-btn light"
                 onClick={() => setEnvelopeOpened(false)}
               >
-                <RotateCcw size={14} />
-                <span>Replay envelope</span>
+                Replay envelope
               </button>
               <button
                 type="button"
-                className="replay-pill-btn"
+                className="text-link-btn light"
                 onClick={() => setShowShareDrawer((prev) => !prev)}
               >
-                <Share2 size={14} />
-                <span>{showShareDrawer ? 'Hide Story & Download' : 'Save / Share Story'}</span>
+                {showShareDrawer ? 'Hide save and share' : 'Save or share'}
               </button>
             </div>
 
@@ -170,7 +165,6 @@ export default function GiftViewPage() {
               </GreetingCard>
             </div>
 
-            {/* Recipient Instagram Story & High-Res Download drawer */}
             {showShareDrawer && (
               <div className="recipient-share-drawer">
                 <h3 className="drawer-title">Keep it close or share the moment</h3>
@@ -186,12 +180,11 @@ export default function GiftViewPage() {
             )}
 
             <div className="pass-it-on-box">
-              <Heart size={18} strokeWidth={1.6} />
               <div>
                 <p className="pass-title">Want to send a little calm to someone else?</p>
-                <p className="pass-sub">Create your own Christmas or New Year envelope in under a minute.</p>
+                <p className="pass-sub">Write a Christmas or New Year letter in under a minute.</p>
               </div>
-              <Link to="/" className="btn-secondary-glass">
+              <Link to="/" className="btn-outline-light">
                 Send a hug
               </Link>
             </div>
@@ -200,11 +193,7 @@ export default function GiftViewPage() {
       </main>
 
       <footer className="site-footer">
-        <img src={BRAND.assets.logoFullLight} alt="Aeora" className="footer-logo" />
-        <p className="footer-tagline">
-          {BRAND.campaignName} · {BRAND.campaignTagline}
-        </p>
-        <p className="footer-privacy">
+        <p className="footer-note">
           Nobody is told whether you open, save, or use this gift.
         </p>
       </footer>

@@ -229,9 +229,9 @@ export default function SharePanel({
               aria-label="Unique gift link"
               onFocus={(e) => e.target.select()}
             />
-            <button type="button" className="btn-primary-gold btn-sm" onClick={handleCopyLink}>
-              {copiedLink ? <Check size={15} /> : <Copy size={15} />}
-              <span>{copiedLink ? 'Copied!' : 'Copy link'}</span>
+            <button type="button" className="btn-primary btn-sm" onClick={handleCopyLink}>
+              {copiedLink ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+              <span>{copiedLink ? 'Copied' : 'Copy link'}</span>
             </button>
           </div>
 
@@ -269,10 +269,10 @@ export default function SharePanel({
               />
               <button
                 type="submit"
-                className="btn-primary-gold"
+                className="btn-primary"
                 disabled={emailBusy}
               >
-                <Send size={15} />
+                <Send size={15} aria-hidden="true" />
                 <span>{emailBusy ? 'Sending…' : 'Send email'}</span>
               </button>
             </form>
@@ -336,10 +336,10 @@ export default function SharePanel({
 
             <button
               type="button"
-              className="btn-secondary-glass full-width"
+              className="btn-outline-dark full-width"
               onClick={handleWhatsApp}
             >
-              <MessageCircle size={16} />
+              <MessageCircle size={16} aria-hidden="true" />
               <span>Open WhatsApp</span>
             </button>
           </div>
@@ -366,28 +366,28 @@ export default function SharePanel({
           <div className="story-btn-row">
             <button
               type="button"
-              className="btn-primary-gold"
+              className="btn-primary"
               onClick={handleDownloadStory}
               disabled={storyBusy}
             >
-              <Download size={15} />
+              <Download size={15} aria-hidden="true" />
               <span>
                 {storyBusy
                   ? 'Creating…'
                   : storyPreviewUrl
-                  ? 'Download Story'
-                  : 'Create Story Image'}
+                  ? 'Download story'
+                  : 'Create story image'}
               </span>
             </button>
 
             {supportsFileShare && (
               <button
                 type="button"
-                className="btn-secondary-glass"
+                className="btn-outline-dark"
                 onClick={handleNativeShareStory}
                 disabled={storyBusy}
               >
-                <Share2 size={15} />
+                <Share2 size={15} aria-hidden="true" />
                 <span>Share</span>
               </button>
             )}
@@ -417,21 +417,21 @@ export default function SharePanel({
 
           <button
             type="button"
-            className="btn-secondary-glass full-width"
+            className="btn-outline-dark full-width"
             onClick={handleDownloadCard}
             disabled={cardBusy}
           >
-            <Download size={16} />
-            <span>{cardBusy ? 'Rendering high-res card…' : 'Download Card PNG'}</span>
+            <Download size={16} aria-hidden="true" />
+            <span>{cardBusy ? 'Rendering high-res card…' : 'Download card PNG'}</span>
           </button>
 
           {mode === 'recipient' && (
             <button
               type="button"
-              className="btn-text-gold"
+              className="text-link-btn inline-link dark"
               onClick={handleCopyLink}
             >
-              {copiedLink ? <Check size={14} /> : <Copy size={14} />}
+              {copiedLink ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
               <span>{copiedLink ? 'Gift link copied' : 'Copy gift link'}</span>
             </button>
           )}

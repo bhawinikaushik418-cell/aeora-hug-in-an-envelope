@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import express from 'express';
 import { config } from '../config.js';
 import { getDb } from '../db.js';
@@ -6,6 +7,7 @@ import {
   generateGiftCode,
   generateGiftId,
   isValidEmail,
+  isValidGiftCode,
   isValidGiftId,
   sanitizeText,
 } from '../utils/codes.js';
@@ -16,6 +18,27 @@ const router = express.Router();
 const createLimiter = createRateLimiter({ windowMs: 60_000, max: 20 });
 const emailLimiter = createRateLimiter({ windowMs: 60_000, max: 10 });
 const actionLimiter = createRateLimiter({ windowMs: 60_000, max: 40 });
+const verifyLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
+
+function isUniqueConstraintError(err) {
+  const code = String(err?.code || err?.errcode || '');
+  const msg = String(err?.message || '');
+  return (
+    code === '23505' ||
+    code === 'SQLITE_CONSTRAINT_UNIQUE' ||
+    code === 'SQLITE_CONSTRAINT_PRIMARYKEY' ||
+    msg.includes('UNIQUE constraint failed') ||
+    msg.includes('duplicate key value violates unique constraint')
+  );
+}
+
+function timingSafeKeyMatch(provided, expected) {
+  if (typeof provided !== 'string' || !expected) return false;
+  const a = Buffer.from(provided.trim());
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 function buildShareUrl(req, giftId) {
   // Always prefer explicit PUBLIC_APP_URL (e.g. https://gift.aeora.com).
@@ -57,8 +80,11 @@ function toRecipientPayload(gift, { includeCode = false } = {}) {
     status: effectiveStatus,
     isRevealed: Boolean(gift.revealedAt) || effectiveStatus === 'claimed',
     claimedAt: effectiveStatus === 'claimed' ? gift.claimedAt : null,
-    // Only expose gift code once revealed/claimed (and never on expired unrevealed cards)
-    giftCode: canShowCode && effectiveStatus !== 'expired' ? gift.giftCode : effectiveStatus === 'claimed' ? gift.giftCode : null,
+    // Only expose gift code once revealed/claimed (never on expired unrevealed cards)
+    giftCode:
+      effectiveStatus === 'claimed' || (canShowCode && effectiveStatus === 'active')
+        ? gift.giftCode
+        : null,
     mainSiteUrl: config.mainSiteUrl,
   };
 }
@@ -113,35 +139,43 @@ router.post('/', createLimiter, async (req, res, next) => {
         ? sanitizeText(senderName, config.limits.senderNameMax) || null
         : null;
 
-    // Generate unique opaque ID & unique gift code with collision retry
-    let id = generateGiftId();
-    for (let i = 0; i < 5; i += 1) {
-      const existing = await db.findGiftById(id);
-      if (!existing) break;
-      id = generateGiftId();
-    }
-
-    let giftCode = generateGiftCode();
-    for (let i = 0; i < 6; i += 1) {
-      const taken = await db.isGiftCodeTaken(giftCode);
-      if (!taken) break;
-      giftCode = generateGiftCode();
-    }
-
+    // Generate unique opaque ID & unique gift code with DB-level collision retry
     const now = new Date();
     const expires = new Date(now.getTime() + config.giftExpiryDays * 86_400_000);
+    let created = null;
 
-    const created = await db.createGift({
-      id,
-      occasion,
-      receiverName: cleanReceiver,
-      relationship,
-      message: cleanMessage,
-      senderName: cleanSender,
-      giftCode,
-      createdAt: now.toISOString(),
-      expiresAt: expires.toISOString(),
-    });
+    for (let attempt = 0; attempt < 6; attempt += 1) {
+      let id = generateGiftId();
+      for (let i = 0; i < 4; i += 1) {
+        const existing = await db.findGiftById(id);
+        if (!existing) break;
+        id = generateGiftId();
+      }
+
+      let giftCode = generateGiftCode();
+      for (let i = 0; i < 4; i += 1) {
+        const taken = await db.isGiftCodeTaken(giftCode);
+        if (!taken) break;
+        giftCode = generateGiftCode();
+      }
+
+      try {
+        created = await db.createGift({
+          id,
+          occasion,
+          receiverName: cleanReceiver,
+          relationship,
+          message: cleanMessage,
+          senderName: cleanSender,
+          giftCode,
+          createdAt: now.toISOString(),
+          expiresAt: expires.toISOString(),
+        });
+        break;
+      } catch (err) {
+        if (!isUniqueConstraintError(err) || attempt === 5) throw err;
+      }
+    }
 
     const shareUrl = buildShareUrl(req, created.id);
 
@@ -157,6 +191,67 @@ router.post('/', createLimiter, async (req, res, next) => {
         expiresAt: created.expiresAt,
         shareUrl,
       },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/**
+ * POST /api/gifts/verify-code
+ * Server-to-server coupon verification hook for the main Aeora website (www.aeora.com).
+ * Protected by ADMIN_API_KEY (fail-closed: returns 503 if unset, 401 if invalid).
+ * PRIVACY: Never returns senderName, receiverName, message, or reveal state.
+ */
+router.post('/verify-code', verifyLimiter, async (req, res, next) => {
+  try {
+    if (!config.adminApiKey) {
+      res.status(503).json({
+        ok: false,
+        code: 'VERIFY_NOT_CONFIGURED',
+        error: 'Coupon verification API is disabled until ADMIN_API_KEY is set on the backend.',
+      });
+      return;
+    }
+
+    const providedKey = req.get('x-aeora-api-key');
+    if (!timingSafeKeyMatch(providedKey, config.adminApiKey)) {
+      res.status(401).json({
+        ok: false,
+        error: 'Unauthorized.',
+      });
+      return;
+    }
+
+    const rawCode = typeof req.body?.giftCode === 'string' ? req.body.giftCode.trim().toUpperCase() : '';
+    if (!isValidGiftCode(rawCode)) {
+      res.status(400).json({
+        ok: false,
+        valid: false,
+        error: 'Invalid coupon code format.',
+      });
+      return;
+    }
+
+    const db = getDb();
+    const gift = await db.findGiftByCode(rawCode);
+    if (!gift) {
+      res.status(404).json({
+        ok: false,
+        valid: false,
+        error: 'Coupon code not found.',
+      });
+      return;
+    }
+
+    const effectiveStatus = getEffectiveStatus(gift);
+    res.json({
+      ok: true,
+      valid: effectiveStatus === 'active',
+      status: effectiveStatus,
+      occasion: gift.occasion,
+      expiresAt: gift.expiresAt,
+      claimedAt: effectiveStatus === 'claimed' ? gift.claimedAt : null,
     });
   } catch (err) {
     next(err);
@@ -261,6 +356,10 @@ router.post('/:id/reveal', actionLimiter, async (req, res, next) => {
     }
 
     const updated = await db.markRevealed(id);
+    if (!updated) {
+      res.status(404).json({ ok: false, error: 'We could not find this envelope.' });
+      return;
+    }
     res.json({
       ok: true,
       gift: toRecipientPayload(updated, { includeCode: true }),

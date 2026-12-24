@@ -1,12 +1,15 @@
-import { BRAND, getOccasionMeta } from '../config/brand.js';
-import { CardTopCrest, CornerFlourish, OrnamentalDivider } from './FestiveDecor.jsx';
+import { getOccasionMeta } from '../config/brand.js';
+import { DrawnOrnament, HollySprig, OrnamentalDivider } from './FestiveDecor.jsx';
 
 /**
- * Distinct luxury Christmas & New Year cotton stationery greeting card.
+ * Handmade greeting card.
+ * - Christmas: holly in two corners, thin gold frame, "Merry Christmas" in large red lettering,
+ *              and a small drawn ornament (no emojis).
+ * - New Year:  clean matching theme without Christmas decorations.
  */
 export default function GreetingCard({
   occasion = 'christmas',
-  receiverName = 'Friend',
+  receiverName = 'Someone special',
   senderName = null,
   message = '',
   children,
@@ -22,50 +25,32 @@ export default function GreetingCard({
         isPreview ? 'is-preview' : ''
       } ${className}`}
     >
-      {/* Subtle cotton paper grain & inner foil borders */}
-      <div className="card-paper-grain" aria-hidden="true" />
-      <div className="card-foil-border-outer" aria-hidden="true" />
-      <div className="card-foil-border-inner" aria-hidden="true" />
+      <div className={`card-border-frame ${isChristmas ? 'is-gold' : ''}`} aria-hidden="true" />
 
-      {/* Festive engraved corner flourishes */}
-      <CornerFlourish occasion={occasion} position="top-left" />
-      <CornerFlourish occasion={occasion} position="top-right" />
-      <CornerFlourish occasion={occasion} position="bottom-left" />
-      <CornerFlourish occasion={occasion} position="bottom-right" />
-
-      {/* Subtle watermark butterfly behind message */}
-      <img
-        src={BRAND.assets.butterfly}
-        alt=""
-        className="card-watermark"
-        aria-hidden="true"
-      />
+      {/* Holly sprigs in two opposite corners (Christmas only) */}
+      {isChristmas && (
+        <>
+          <HollySprig className="card-holly card-holly-tl" size={50} />
+          <HollySprig className="card-holly card-holly-br" size={50} />
+        </>
+      )}
 
       <div className="card-content">
-        {/* Bespoke festive crest (pine & crimson bow / Art Deco sunburst) */}
-        <CardTopCrest occasion={occasion} />
-
-        {/* Card header with Aeora logo */}
-        <div className="card-header">
-          <div className="card-brand-row">
-            <img src={BRAND.assets.emblem} alt="Aeora" className="card-logo" />
-            <span className="card-brand-name">{BRAND.name}</span>
+        {isChristmas ? (
+          <div className="card-ornament-wrap">
+            <DrawnOrnament size={24} />
           </div>
-          <span className="card-edition-tag">{meta.cardHeaderTag}</span>
-        </div>
+        ) : (
+          <p className="card-edition-tag">{meta.cardHeaderTag}</p>
+        )}
 
-        <OrnamentalDivider occasion={occasion} className="card-divider" />
-
-        {/* Main personalized festive greeting */}
-        <h2 className="card-greeting">
-          {meta.greetingPrefix}{' '}
-          <span className="card-receiver-name">{receiverName || 'Someone Special'}</span>{' '}
-          <span className="card-emoji" aria-hidden="true">
-            {meta.emoji}
-          </span>
+        <h2 className={`card-greeting ${isChristmas ? 'is-xmas-red' : ''}`}>
+          {isChristmas ? 'Merry Christmas' : meta.greetingPrefix}
         </h2>
+        <p className="card-receiver-line">{receiverName || 'Someone special'}</p>
 
-        {/* Personal message */}
+        <OrnamentalDivider className="card-divider" />
+
         <div className="card-message">
           {message
             ? message.split('\n').map((para, idx) => (
@@ -74,22 +59,13 @@ export default function GreetingCard({
             : null}
         </div>
 
-        {/* Sign-off: omits name cleanly when empty */}
         <p className="card-signoff">
           {senderName && senderName.trim()
             ? `With love, ${senderName.trim()}`
             : 'With love'}
         </p>
 
-        {/* Optional slot for scratch-to-reveal gift or preview teaser */}
         {children}
-
-        {/* Card footer */}
-        <footer className="card-footer">
-          <span>{BRAND.campaignName}</span>
-          <span className="dot" aria-hidden="true">•</span>
-          <span>{BRAND.campaignTagline}</span>
-        </footer>
       </div>
     </article>
   );
