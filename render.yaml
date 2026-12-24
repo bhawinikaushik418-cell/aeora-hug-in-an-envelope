@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: aeora-hug-in-an-envelope
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm --prefix frontend install && npm --prefix frontend run build && npm --prefix backend install
+    startCommand: npm --prefix backend start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: PUBLIC_APP_URL
+        sync: false # Set to https://gift.aeora.com (or temporary Render URL first)
+      - key: MAIN_SITE_URL
+        value: https://www.aeora.com
+      - key: ALLOWED_ORIGINS
+        sync: false # e.g. https://gift.aeora.com,https://your-app.onrender.com
+      - key: GIFT_EXPIRY_DAYS
+        value: 90
+      # Optional: Recommended for persistent cloud database (Supabase)
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      # Optional: Email Delivery (set EITHER Resend OR SMTP)
+      - key: EMAIL_FROM
+        value: "Aeora <gifts@aeora.com>"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: 587
+      - key: SMTP_SECURE
+        value: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
