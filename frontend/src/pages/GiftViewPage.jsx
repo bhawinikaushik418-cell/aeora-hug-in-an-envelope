@@ -164,6 +164,7 @@ export default function GiftViewPage() {
                   isSaved={saved}
                   busy={actionBusy}
                   error={actionError}
+                  mainSiteUrl={gift.mainSiteUrl}
                   onReveal={handleReveal}
                   onClaim={handleClaim}
                   onSave={handleSave}

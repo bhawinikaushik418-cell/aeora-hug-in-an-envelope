@@ -26,6 +26,7 @@ export default function ScratchCard({
   isSaved = false,
   busy = false,
   error = null,
+  mainSiteUrl = null,
   onReveal,
   onClaim,
   onSave,
@@ -34,6 +35,7 @@ export default function ScratchCard({
   const containerRef = useRef(null);
   const isDrawingRef = useRef(false);
   const lastPosRef = useRef(null);
+  const hasScratchedRef = useRef(false);
   const revealTriggeredRef = useRef(isRevealed || giftStatus === 'claimed');
 
   const [scratchedPct, setScratchedPct] = useState(
@@ -44,6 +46,10 @@ export default function ScratchCard({
   const isExpired = giftStatus === 'expired';
   const isClaimed = giftStatus === 'claimed';
   const showFoil = !isExpired && !isClaimed && !isRevealed;
+  const resolvedMainSiteUrl = (mainSiteUrl || BRAND.mainSiteUrl || '').trim();
+  const hasLiveMainSite = Boolean(
+    resolvedMainSiteUrl && !/^(https?:\/\/)?(www\.)?aeora\.com\/?$/i.test(resolvedMainSiteUrl)
+  );
 
   // Keep ref in sync if backend state updates (e.g., revealed/claimed on reload)
   useEffect(() => {
@@ -113,27 +119,40 @@ export default function ScratchCard({
     ctx.lineWidth = 1.5;
     ctx.strokeRect(10, 10, width - 20, height - 20);
 
-    // Engraved prompt text
+    // Engraved prompt text (responsive maxWidth so it never clips on mobile)
+    const maxTextW = Math.max(180, width - 44);
+    const titleSize = width < 320 ? 23 : 28;
+    const subSize = width < 340 ? 9.5 : 11.5;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#4B320D';
-    ctx.font = 'italic 600 28px "Cormorant Garamond", Georgia, serif';
-    ctx.fillText(COPY.scratch.prompt, width / 2, height / 2 - 12);
+    ctx.font = `italic 600 ${titleSize}px "Cormorant Garamond", Georgia, serif`;
+    ctx.fillText(COPY.scratch.prompt, width / 2, height / 2 - 12, maxTextW);
 
     ctx.fillStyle = 'rgba(75, 50, 13, 0.78)';
-    ctx.font = '500 11.5px "Inter", sans-serif';
-    ctx.fillText(`✦  ${COPY.scratch.promptSub.toUpperCase()}  ✦`, width / 2, height / 2 + 22);
+    ctx.font = `500 ${subSize}px "Inter", sans-serif`;
+    const subText =
+      width < 340
+        ? COPY.scratch.promptSub.toUpperCase()
+        : `✦  ${COPY.scratch.promptSub.toUpperCase()}  ✦`;
+    ctx.fillText(subText, width / 2, height / 2 + 22, maxTextW);
   }, [occasion, showFoil]);
 
   useEffect(() => {
     if (!showFoil) return undefined;
-    drawFoil();
+    if (!hasScratchedRef.current) drawFoil();
+    let lastWidth = containerRef.current?.getBoundingClientRect().width || 0;
     const onResize = () => {
-      if (scratchedPct < 10) drawFoil();
+      const nextWidth = containerRef.current?.getBoundingClientRect().width || 0;
+      // Only redraw if container width genuinely changed and user hasn't started scratching
+      if (!hasScratchedRef.current && Math.abs(nextWidth - lastWidth) > 4) {
+        lastWidth = nextWidth;
+        drawFoil();
+      }
     };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
-  }, [drawFoil, showFoil, scratchedPct]);
+  }, [drawFoil, showFoil]);
 
   const measureScratched = () => {
     const canvas = canvasRef.current;
@@ -166,6 +185,7 @@ export default function ScratchCard({
   const scratchAt = (pos) => {
     const canvas = canvasRef.current;
     if (!canvas || revealTriggeredRef.current) return;
+    hasScratchedRef.current = true;
     const ctx = canvas.getContext('2d');
     ctx.globalCompositeOperation = 'destination-out';
     ctx.lineCap = 'round';
@@ -340,9 +360,9 @@ export default function ScratchCard({
                   <Sparkles size={16} />
                   <span>{busy ? 'Claiming…' : COPY.scratch.claimButton}</span>
                 </button>
-              ) : (
+              ) : hasLiveMainSite ? (
                 <a
-                  href={BRAND.mainSiteUrl}
+                  href={resolvedMainSiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary-gold"
@@ -350,6 +370,16 @@ export default function ScratchCard({
                   <CheckCircle2 size={16} />
                   <span>Visit Aeora to redeem</span>
                 </a>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-primary-gold"
+                  onClick={copyCode}
+                  disabled={!giftCode}
+                >
+                  {copiedCode ? <Check size={16} /> : <Copy size={16} />}
+                  <span>{copiedCode ? 'Code copied' : 'Copy code to redeem'}</span>
+                </button>
               )}
 
               <button
