@@ -9,6 +9,9 @@ function getSmtpTransporter() {
       host: config.email.smtp.host,
       port: config.email.smtp.port,
       secure: config.email.smtp.secure,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
       auth: {
         user: config.email.smtp.user,
         pass: config.email.smtp.pass,
@@ -132,6 +135,7 @@ export async function sendGiftEmail({ to, receiverName, senderName, occasion, sh
   if (config.email.provider === 'resend') {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: AbortSignal.timeout(15_000),
       headers: {
         Authorization: `Bearer ${config.email.resendApiKey}`,
         'Content-Type': 'application/json',
@@ -160,14 +164,23 @@ export async function sendGiftEmail({ to, receiverName, senderName, occasion, sh
 
   // SMTP via Nodemailer
   const transporter = getSmtpTransporter();
-  const info = await transporter.sendMail({
-    from: config.email.from,
-    to,
-    replyTo: config.email.replyTo,
-    subject,
-    text,
-    html,
-  });
-
-  return { provider: 'smtp', messageId: info.messageId || null };
+  try {
+    const info = await transporter.sendMail({
+      from: config.email.from,
+      to,
+      replyTo: config.email.replyTo,
+      subject,
+      text,
+      html,
+    });
+    return { provider: 'smtp', messageId: info.messageId || null };
+  } catch (smtpErr) {
+    const err = new Error(
+      smtpErr?.code === 'ETIMEDOUT' || smtpErr?.code === 'ECONNREFUSED' || smtpErr?.code === 'ESOCKET'
+        ? 'Email server timed out (many free hosts block SMTP ports 465/587). Add RESEND_API_KEY in Environment to send over HTTPS instead.'
+        : `SMTP delivery failed (${smtpErr?.code || 'ERROR'}).`
+    );
+    err.code = 'EMAIL_PROVIDER_ERROR';
+    throw err;
+  }
 }
