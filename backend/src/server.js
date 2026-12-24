@@ -22,21 +22,21 @@ app.use(
 );
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      // Allow non-browser requests (curl, health checks, same-origin server render)
-      if (!origin) return callback(null, true);
-      const normalized = origin.replace(/\/$/, '');
-      if (
-        config.allowedOrigins.includes(normalized) ||
-        (config.nodeEnv !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(normalized))
-      ) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
-    credentials: false,
-    methods: ['GET', 'POST', 'OPTIONS'],
+  cors((req, callback) => {
+    const origin = req.get('origin');
+    const allow = { origin: true, credentials: false, methods: ['GET', 'POST', 'OPTIONS'] };
+    if (!origin) return callback(null, allow);
+
+    const normalized = origin.replace(/\/$/, '');
+    const sameOrigin = `${req.protocol}://${req.get('host')}`;
+    const isAllowed =
+      normalized === sameOrigin ||
+      (config.publicAppUrl && normalized === config.publicAppUrl) ||
+      config.allowedOrigins.includes(normalized) ||
+      (config.nodeEnv !== 'production' && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(normalized));
+
+    if (isAllowed) return callback(null, allow);
+    return callback(new Error(`Origin ${origin} not allowed by CORS`));
   })
 );
 
