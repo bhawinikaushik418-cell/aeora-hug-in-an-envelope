@@ -104,6 +104,18 @@ function buildGiftEmailHtml({ receiverName, senderName, occasion, shareUrl }) {
 </html>`;
 }
 
+function parseSenderAddress(from = '') {
+  const cleaned = String(from).trim().replace(/^["']|["']$/g, '');
+  const match = cleaned.match(/^([^<]+)<([^>]+)>$/);
+  if (match) {
+    return {
+      name: match[1].trim().replace(/^["']|["']$/g, '') || 'Aeora',
+      email: match[2].trim(),
+    };
+  }
+  return { name: 'Aeora', email: cleaned };
+}
+
 /**
  * Sends the one-time gift invitation email.
  * PRIVACY: The recipient email address is NEVER logged or stored in the database.
@@ -111,7 +123,7 @@ function buildGiftEmailHtml({ receiverName, senderName, occasion, shareUrl }) {
 export async function sendGiftEmail({ to, receiverName, senderName, occasion, shareUrl }) {
   if (!config.email.configured) {
     const err = new Error(
-      'Email delivery service is not configured yet. Please set RESEND_API_KEY or SMTP credentials on the backend server.'
+      'Email delivery service is not configured yet. Please set BREVO_API_KEY, RESEND_API_KEY, or SMTP credentials on the backend server.'
     );
     err.code = 'EMAIL_NOT_CONFIGURED';
     throw err;
@@ -131,6 +143,42 @@ export async function sendGiftEmail({ to, receiverName, senderName, occasion, sh
   ].join('\n');
 
   const html = buildGiftEmailHtml({ receiverName, senderName, occasion, shareUrl });
+
+  if (config.email.provider === 'brevo') {
+    const sender = parseSenderAddress(config.email.from);
+    const payload = {
+      sender,
+      to: [{ email: to, name: receiverName }],
+      subject,
+      textContent: text,
+      htmlContent: html,
+    };
+    if (config.email.replyTo) {
+      payload.replyTo = parseSenderAddress(config.email.replyTo);
+    }
+
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      signal: AbortSignal.timeout(15_000),
+      headers: {
+        'api-key': config.email.brevoApiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      const detail = await response.text().catch(() => '');
+      const err = new Error(`Brevo rejected request (${response.status}).`);
+      err.code = 'EMAIL_PROVIDER_ERROR';
+      err.detail = detail.slice(0, 200);
+      throw err;
+    }
+
+    const result = await response.json().catch(() => ({}));
+    return { provider: 'brevo', messageId: result.messageId || null };
+  }
 
   if (config.email.provider === 'resend') {
     const response = await fetch('https://api.resend.com/emails', {

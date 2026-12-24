@@ -28,6 +28,8 @@ services:
       # Optional: Email Delivery (set EITHER Resend OR SMTP)
       - key: EMAIL_FROM
         value: "Aeora <gifts@aeora.com>"
+      - key: BREVO_API_KEY
+        sync: false
       - key: RESEND_API_KEY
         sync: false
       - key: SMTP_HOST

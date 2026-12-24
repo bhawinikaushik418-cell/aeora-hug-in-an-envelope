@@ -12,6 +12,7 @@ const parseOrigins = (raw) =>
     .filter(Boolean);
 
 const emailProvider = (() => {
+  if (process.env.BREVO_API_KEY?.trim()) return 'brevo';
   if (process.env.RESEND_API_KEY?.trim()) return 'resend';
   if (
     process.env.SMTP_HOST?.trim() &&
@@ -47,6 +48,7 @@ export const config = {
     configured: emailProvider !== 'none',
     from: process.env.EMAIL_FROM?.trim() || 'Aeora <gifts@aeora.com>',
     replyTo: process.env.EMAIL_REPLY_TO?.trim() || undefined,
+    brevoApiKey: process.env.BREVO_API_KEY?.trim() || '',
     resendApiKey: process.env.RESEND_API_KEY?.trim() || '',
     smtp: {
       host: process.env.SMTP_HOST?.trim() || '',
