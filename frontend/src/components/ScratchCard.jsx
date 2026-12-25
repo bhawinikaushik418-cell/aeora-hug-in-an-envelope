@@ -34,6 +34,8 @@ export default function ScratchCard({
   const isDrawingRef = useRef(false);
   const lastPosRef = useRef(null);
   const hasScratchedRef = useRef(false);
+  const lastMeasureRef = useRef(0);
+  const logicalSizeRef = useRef({ width: 450, height: 176 });
   const revealTriggeredRef = useRef(isRevealed || giftStatus === 'claimed');
 
   const [scratchedPct, setScratchedPct] = useState(
@@ -61,6 +63,7 @@ export default function ScratchCard({
     const width = Math.max(260, Math.ceil(rect.width) + 2);
     const height = Math.max(176, Math.ceil(rect.height) + 2);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    logicalSizeRef.current = { width, height };
 
     canvas.width = width * dpr;
     canvas.height = height * dpr;
@@ -169,10 +172,24 @@ export default function ScratchCard({
     const rect = canvas.getBoundingClientRect();
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const scaleX = rect.width ? logicalSizeRef.current.width / rect.width : 1;
+    const scaleY = rect.height ? logicalSizeRef.current.height / rect.height : 1;
     return {
-      x: clientX - rect.left,
-      y: clientY - rect.top,
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY,
     };
+  };
+
+  const checkRevealProgress = () => {
+    if (revealTriggeredRef.current) return;
+    const pct = measureScratched();
+    setScratchedPct(pct);
+    if (pct >= 30) {
+      revealTriggeredRef.current = true;
+      isDrawingRef.current = false;
+      setScratchedPct(100);
+      onReveal?.();
+    }
   };
 
   const scratchAt = (pos) => {
@@ -183,7 +200,7 @@ export default function ScratchCard({
     ctx.globalCompositeOperation = 'destination-out';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.lineWidth = 44;
+    ctx.lineWidth = 48;
 
     ctx.beginPath();
     if (lastPosRef.current) {
@@ -191,7 +208,7 @@ export default function ScratchCard({
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
     } else {
-      ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+      ctx.arc(pos.x, pos.y, 26, 0, Math.PI * 2);
       ctx.fill();
     }
     lastPosRef.current = pos;
@@ -199,6 +216,12 @@ export default function ScratchCard({
 
   const handlePointerDown = (e) => {
     if (!showFoil || revealTriggeredRef.current) return;
+    e.preventDefault();
+    try {
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    } catch {
+      // ignore if capture unsupported
+    }
     isDrawingRef.current = true;
     lastPosRef.current = null;
     scratchAt(getPointerPos(e));
@@ -207,19 +230,25 @@ export default function ScratchCard({
   const handlePointerMove = (e) => {
     if (!isDrawingRef.current || !showFoil || revealTriggeredRef.current) return;
     scratchAt(getPointerPos(e));
+    const now = performance.now();
+    if (now - lastMeasureRef.current > 120) {
+      lastMeasureRef.current = now;
+      checkRevealProgress();
+    }
   };
 
-  const handlePointerUp = () => {
+  const handlePointerUp = (e) => {
     if (!isDrawingRef.current) return;
     isDrawingRef.current = false;
     lastPosRef.current = null;
-    const pct = measureScratched();
-    setScratchedPct(pct);
-    if (pct >= 38 && !revealTriggeredRef.current) {
-      revealTriggeredRef.current = true;
-      setScratchedPct(100);
-      onReveal?.();
+    try {
+      if (e?.pointerId !== undefined) {
+        e.currentTarget?.releasePointerCapture?.(e.pointerId);
+      }
+    } catch {
+      // ignore
     }
+    checkRevealProgress();
   };
 
   const handleAccessibleReveal = () => {
@@ -227,33 +256,6 @@ export default function ScratchCard({
     revealTriggeredRef.current = true;
     setScratchedPct(100);
     onReveal?.();
-  };
-
-  const copyCode = async () => {
-    if (!giftCode) return;
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(giftCode);
-      ok = true;
-    } catch {
-      try {
-        const input = document.createElement('textarea');
-        input.value = giftCode;
-        input.setAttribute('readonly', '');
-        input.style.position = 'fixed';
-        input.style.opacity = '0';
-        document.body.appendChild(input);
-        input.select();
-        ok = document.execCommand('copy');
-        input.remove();
-      } catch {
-        ok = false;
-      }
-    }
-    if (ok) {
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2200);
-    }
   };
 
   return (
@@ -289,13 +291,10 @@ export default function ScratchCard({
               <canvas
                 ref={canvasRef}
                 className="scratch-canvas"
-                onMouseDown={handlePointerDown}
-                onMouseMove={handlePointerMove}
-                onMouseUp={handlePointerUp}
-                onMouseLeave={handlePointerUp}
-                onTouchStart={handlePointerDown}
-                onTouchMove={handlePointerMove}
-                onTouchEnd={handlePointerUp}
+                onPointerDown={handlePointerDown}
+                onPointerMove={handlePointerMove}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerUp}
                 aria-hidden="true"
               />
             )}
