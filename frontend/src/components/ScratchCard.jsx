@@ -2,15 +2,13 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import {
   Bookmark,
   BookmarkCheck,
-  Check,
   CheckCircle2,
   Clock,
-  Copy,
   Eye,
   Lock,
   Sparkles,
 } from 'lucide-react';
-import { BRAND, COPY } from '../config/brand.js';
+import { COPY } from '../config/brand.js';
 
 /**
  * Metallic champagne-gold scratch-to-reveal foil card.
@@ -41,15 +39,10 @@ export default function ScratchCard({
   const [scratchedPct, setScratchedPct] = useState(
     isRevealed || giftStatus === 'claimed' ? 100 : 0
   );
-  const [copiedCode, setCopiedCode] = useState(false);
 
   const isExpired = giftStatus === 'expired';
   const isClaimed = giftStatus === 'claimed';
   const showFoil = !isExpired && !isClaimed && !isRevealed;
-  const resolvedMainSiteUrl = (mainSiteUrl || BRAND.mainSiteUrl || '').trim();
-  const hasLiveMainSite = Boolean(
-    resolvedMainSiteUrl && !/^(https?:\/\/)?(www\.)?aeora\.com\/?$/i.test(resolvedMainSiteUrl)
-  );
 
   // Keep ref in sync if backend state updates (e.g., revealed/claimed on reload)
   useEffect(() => {
@@ -283,30 +276,6 @@ export default function ScratchCard({
               </div>
               <h3 className="revealed-title">{COPY.scratch.revealedTitle}</h3>
 
-              {giftCode ? (
-                <div className="gift-code-pill">
-                  <span className="gift-code-label">Your unique gift code</span>
-                  <div className="gift-code-row">
-                    <code className="gift-code-value">{giftCode}</code>
-                    <button
-                      type="button"
-                      className="code-copy-btn"
-                      onClick={copyCode}
-                      aria-label="Copy gift code"
-                    >
-                      {copiedCode ? <Check size={15} /> : <Copy size={15} />}
-                      <span>{copiedCode ? 'Copied' : 'Copy'}</span>
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="gift-code-pill is-loading">
-                  <span className="gift-code-value">
-                    {busy ? 'Revealing your code…' : 'Scratch to reveal your code'}
-                  </span>
-                </div>
-              )}
-
               {isClaimed && (
                 <p className="claimed-banner">
                   <CheckCircle2 size={15} />
@@ -350,7 +319,7 @@ export default function ScratchCard({
           {/* Action Buttons after reveal */}
           {!showFoil && (
             <div className="scratch-actions">
-              {!isClaimed ? (
+              {!isClaimed && (
                 <button
                   type="button"
                   className="btn-primary-gold"
@@ -359,26 +328,6 @@ export default function ScratchCard({
                 >
                   <Sparkles size={16} />
                   <span>{busy ? 'Claiming…' : COPY.scratch.claimButton}</span>
-                </button>
-              ) : hasLiveMainSite ? (
-                <a
-                  href={resolvedMainSiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-primary-gold"
-                >
-                  <CheckCircle2 size={16} />
-                  <span>Visit Aeora to redeem</span>
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-primary-gold"
-                  onClick={copyCode}
-                  disabled={!giftCode}
-                >
-                  {copiedCode ? <Check size={16} /> : <Copy size={16} />}
-                  <span>{copiedCode ? 'Code copied' : 'Copy code to redeem'}</span>
                 </button>
               )}
 

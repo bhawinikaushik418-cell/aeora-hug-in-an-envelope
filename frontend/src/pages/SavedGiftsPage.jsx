@@ -60,9 +60,6 @@ export default function SavedGiftsPage() {
                   <p className="saved-from">
                     {item.senderName ? `From ${item.senderName}` : 'From someone who cares'}
                   </p>
-                  {item.giftCode && (
-                    <code className="saved-code">{item.giftCode}</code>
-                  )}
                   <Link to={`/g/${item.id}`} className="btn-secondary-glass full-width">
                     <span>Open envelope</span>
                     <ArrowRight size={15} />

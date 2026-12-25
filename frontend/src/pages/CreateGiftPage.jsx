@@ -434,7 +434,7 @@ export default function CreateGiftPage() {
                 >
                   <div className="preview-foil-teaser" aria-hidden="true">
                     <span className="preview-foil-title">Scratch for your gift</span>
-                    <span className="preview-foil-sub">UNIQUE CODE GENERATED ON SEAL</span>
+                    <span className="preview-foil-sub">REVEAL YOUR SURPRISE INSIDE</span>
                   </div>
                   <p className="preview-fine-note">{COPY.scratch.supportingNotice}</p>
                 </GreetingCard>

@@ -108,7 +108,7 @@ export const COPY = {
     revealAccessibleButton: 'Reveal without scratching',
     alreadyClaimedHeading: 'This hug has been claimed',
     alreadyClaimedSub:
-      'Keep your unique gift code handy when you begin your sessions on Aeora.',
+      'Your free sessions are reserved privately for you whenever you are ready.',
     expiredHeading: 'This envelope has rested too long',
     expiredSub:
       'This gift has passed its expiry date and can no longer be redeemed.',

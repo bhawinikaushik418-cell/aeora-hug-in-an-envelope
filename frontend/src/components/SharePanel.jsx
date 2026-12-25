@@ -1,41 +1,59 @@
 import { useState, useEffect } from 'react';
 import {
-  AlertCircle,
   Check,
   Copy,
   Download,
   Instagram,
   Link2,
   Lock,
-  Mail,
   MessageCircle,
   Send,
   Share2,
 } from 'lucide-react';
 import { COPY } from '../config/brand.js';
-import { api } from '../lib/api.js';
 import {
   generateGreetingCardBlob,
   generateInstagramStoryBlob,
   triggerBlobDownload,
 } from '../lib/canvasCard.js';
 
+async function copyTextSafe(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const input = document.createElement('textarea');
+      input.value = text;
+      input.setAttribute('readonly', '');
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      const ok = document.execCommand('copy');
+      input.remove();
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
 export default function SharePanel({
   gift,
   mode = 'sender', // 'sender' | 'recipient'
-  giftCode = null,
 }) {
   const shareUrl = gift.shareUrl || `${window.location.origin}/g/${gift.id}`;
 
   const [copiedLink, setCopiedLink] = useState(false);
-  const [recipientEmail, setRecipientEmail] = useState('');
-  const [emailBusy, setEmailBusy] = useState(false);
-  const [emailStatus, setEmailStatus] = useState(null); // { type: 'success' | 'error' | 'unconfigured', text }
-  const [emailConfigured, setEmailConfigured] = useState(null);
 
   const [whatsappMessage, setWhatsappMessage] = useState(
     COPY.share.whatsappTemplate(shareUrl)
   );
+  const [instaDmMessage, setInstaDmMessage] = useState(
+    COPY.share.whatsappTemplate(shareUrl)
+  );
+  const [instaDmCopied, setInstaDmCopied] = useState(false);
 
   const [storyBlob, setStoryBlob] = useState(null);
   const [storyPreviewUrl, setStoryPreviewUrl] = useState(null);
@@ -43,27 +61,12 @@ export default function SharePanel({
 
   const [cardBusy, setCardBusy] = useState(false);
 
-  // Sync WhatsApp message if shareUrl changes
+  // Sync messages if shareUrl changes
   useEffect(() => {
-    setWhatsappMessage(COPY.share.whatsappTemplate(shareUrl));
+    const templ = COPY.share.whatsappTemplate(shareUrl);
+    setWhatsappMessage(templ);
+    setInstaDmMessage(templ);
   }, [shareUrl]);
-
-  // Check whether backend email delivery is configured (honest status!)
-  useEffect(() => {
-    if (mode !== 'sender') return undefined;
-    let active = true;
-    api
-      .health()
-      .then((h) => {
-        if (active) setEmailConfigured(Boolean(h?.emailConfigured));
-      })
-      .catch(() => {
-        if (active) setEmailConfigured(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [mode]);
 
   // Clean up object URL on unmount
   useEffect(() => {
@@ -73,54 +76,29 @@ export default function SharePanel({
   }, [storyPreviewUrl]);
 
   const handleCopyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-    } catch {
-      const input = document.createElement('input');
-      input.value = shareUrl;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      input.remove();
-    }
+    await copyTextSafe(shareUrl);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2400);
   };
 
-  const handleSendEmail = async (e) => {
-    e.preventDefault();
-    setEmailStatus(null);
-    const trimmed = recipientEmail.trim();
-    if (!trimmed) {
-      setEmailStatus({ type: 'error', text: 'Please enter the recipient’s email address.' });
-      return;
-    }
+  const handleInstagramDm = async () => {
+    await copyTextSafe(instaDmMessage);
+    setInstaDmCopied(true);
+    setTimeout(() => setInstaDmCopied(false), 4000);
+    window.open('https://www.instagram.com/direct/inbox/', '_blank', 'noopener,noreferrer');
+  };
 
-    setEmailBusy(true);
-    try {
-      const res = await api.sendEmail(gift.id, trimmed);
-      setEmailStatus({
-        type: 'success',
-        text: res.message || 'Your hug has been sent by email.',
-      });
-      setRecipientEmail('');
-    } catch (err) {
-      if (err.code === 'EMAIL_NOT_CONFIGURED' || err.status === 503) {
-        setEmailConfigured(false);
-        setEmailStatus({
-          type: 'unconfigured',
-          text:
-            err.message ||
-            'Email delivery is not configured on the server yet. Use Copy Link or WhatsApp for now.',
+  const handleNativeShareDm = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Aeora — Hug in an Envelope',
+          text: instaDmMessage,
+          url: shareUrl,
         });
-      } else {
-        setEmailStatus({
-          type: 'error',
-          text: err.message || 'Could not send email. Please check the address and try again.',
-        });
+      } catch {
+        // User cancelled native share sheet
       }
-    } finally {
-      setEmailBusy(false);
     }
   };
 
@@ -190,7 +168,7 @@ export default function SharePanel({
         receiverName: gift.receiverName,
         senderName: gift.senderName,
         message: gift.message,
-        giftCode: mode === 'recipient' ? giftCode : null,
+        giftCode: null,
       });
       if (blob) {
         triggerBlobDownload(
@@ -243,73 +221,55 @@ export default function SharePanel({
       )}
 
       <div className={`share-grid ${mode === 'recipient' ? 'is-compact' : ''}`}>
-        {/* A. Email Delivery (Sender Mode) */}
+        {/* A. Instagram DM Sharing (Sender Mode) */}
         {mode === 'sender' && (
           <div className="share-card">
             <div className="share-card-head">
-              <div className="share-icon-badge">
-                <Mail size={18} />
+              <div className="share-icon-badge insta">
+                <Instagram size={18} />
               </div>
               <div>
-                <h3>Send by Email</h3>
-                <p>Subject: “{COPY.share.emailSubject}”</p>
+                <h3>Send via Instagram DM</h3>
+                <p>Edit the note, then paste it directly in your friend’s DM.</p>
               </div>
             </div>
 
-            <p className="share-preview-quote">“{COPY.share.emailBody}”</p>
+            <textarea
+              rows={3}
+              value={instaDmMessage}
+              onChange={(e) => setInstaDmMessage(e.target.value)}
+              aria-label="Instagram DM message"
+              className="share-textarea"
+            />
 
-            <form onSubmit={handleSendEmail} className="share-email-form">
-              <input
-                type="email"
-                placeholder="recipient@example.com"
-                value={recipientEmail}
-                onChange={(e) => setRecipientEmail(e.target.value)}
-                required
-                aria-label="Recipient email address"
-              />
+            <div className="story-btn-row">
               <button
-                type="submit"
+                type="button"
                 className="btn-primary-gold"
-                disabled={emailBusy}
+                onClick={handleInstagramDm}
               >
                 <Send size={15} />
-                <span>{emailBusy ? 'Sending…' : 'Send email'}</span>
+                <span>{instaDmCopied ? 'Copied! Open DM' : 'Copy & open Instagram DM'}</span>
               </button>
-            </form>
 
-            {emailConfigured === false && !emailStatus && (
-              <p className="share-status is-warning">
-                <AlertCircle size={14} />
-                <span>
-                  Email service isn’t configured on this server yet (needs{' '}
-                  <code>RESEND_API_KEY</code> or SMTP env vars). Copy Link & WhatsApp work right away.
-                </span>
+              {typeof navigator !== 'undefined' && typeof navigator.share === 'function' && (
+                <button
+                  type="button"
+                  className="btn-secondary-glass"
+                  onClick={handleNativeShareDm}
+                >
+                  <Share2 size={15} />
+                  <span>Share</span>
+                </button>
+              )}
+            </div>
+
+            {instaDmCopied && (
+              <p className="share-status is-success" role="status">
+                <Check size={14} />
+                <span>Message & link copied — paste it into their Instagram DM!</span>
               </p>
             )}
-
-            {emailStatus && (
-              <p
-                className={`share-status ${
-                  emailStatus.type === 'success'
-                    ? 'is-success'
-                    : emailStatus.type === 'unconfigured'
-                    ? 'is-warning'
-                    : 'is-error'
-                }`}
-                role="status"
-              >
-                {emailStatus.type === 'success' ? (
-                  <Check size={14} />
-                ) : (
-                  <AlertCircle size={14} />
-                )}
-                <span>{emailStatus.text}</span>
-              </p>
-            )}
-
-            <p className="share-micro-note">
-              Recipient email is sent once and never stored in our database.
-            </p>
           </div>
         )}
 
